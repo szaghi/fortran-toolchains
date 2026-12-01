@@ -69,7 +69,8 @@ Every toolchain, an image or a setup action, exports the same environment, so on
 | `TOOLCHAIN` | the toolchain id: `linux-gnu-16.2`, `linux-nvhpc-26.9`, `linux-oneapi-2026.2`, `linux-amd-24.4`, `macos-gnu`, `windows-gnu`, `linux-bare` |
 | `TOOLCHAIN_OS`, `TOOLCHAIN_FAMILY` | `linux`, `macos`, `windows`; `gnu`, `nvf`, `intel`, `amd` (also the suffix of the fobos modes: `tests-$TOOLCHAIN_FAMILY`) |
 
-and `fobis`, `fpm`, `python3` (>= 3.11), `cmake`, `ninja`, `pkg-config` on `PATH`.
+and `fobis`, `fpm`, `python3` (>= 3.11), `cmake`, `ninja`, `pkg-config`, `cpp` (FoBiS resolves `#ifdef`-guarded `use`
+lines with it) on `PATH`.
 
 ## Without an image: macOS, Windows, a fresh Linux runner
 

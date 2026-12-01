@@ -93,8 +93,8 @@ never in the project's own tree: the container writes as root).
   and run on 2 ranks (a collective parallel-HDF5 write, the deflate filter) and the LZ4/LZMA link in `full`; Xvfb + `glxinfo` showing llvmpipe in `gui`; `git` on a repo owned by uid 1001. A failing check fails the
   build, so `build-push-action` never pushes a broken image.
 - **The environment contract** (`common/check-contract.sh`; table in README): `FC CC CXX TOOLCHAIN TOOLCHAIN_OS
-  TOOLCHAIN_FAMILY`, with MPI `MPIFC MPIRUN HDF5_ROOT`, and fobis, fpm, python3 >= 3.11, cmake, ninja, pkg-config on
-  `PATH`. The images set it as `ENV` (`TOOLCHAIN` comes from `scripts/build.sh`, which owns the tag and id format) and
+  TOOLCHAIN_FAMILY`, with MPI `MPIFC MPIRUN HDF5_ROOT`, and fobis, fpm, python3 >= 3.11, cmake, ninja, pkg-config, cpp
+  on `PATH`. The images set it as `ENV` (`TOOLCHAIN` comes from `scripts/build.sh`, which owns the tag and id format) and
   check it at build time; the setup actions export it through `$GITHUB_ENV`/`$GITHUB_PATH` and check it last.
 - **Setup actions** (`.github/actions/setup-{macos,windows,linux-bare}`, for runners that cannot run a container):
   thin composite actions over `setup/macos.sh` (phases `tools` and `hdf5`, the HDF5 cache restored between

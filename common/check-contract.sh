@@ -3,7 +3,8 @@
 # build time in every image flavour and at the end of every setup action. Portable to bash 3.2 (macOS's /bin/bash).
 #
 #   check-contract.sh          FC CC CXX TOOLCHAIN TOOLCHAIN_OS TOOLCHAIN_FAMILY set and sane; FC and CC build and run
-#                              a program, CXX compiles one; fobis, fpm, python3 (>= 3.11), cmake, ninja, pkg-config on PATH
+#                              a program, CXX compiles one; fobis, fpm, python3 (>= 3.11), cmake, ninja, pkg-config,
+#                              cpp (FoBiS preprocesses the sources it scans) on PATH
 #   check-contract.sh --mpi    also MPIFC, MPIRUN and HDF5_ROOT (the full flavour): MPIFC builds a program that uses
 #                              mpi_f08 and hdf5 against $HDF5_ROOT, MPIRUN runs it on 2 ranks
 #
@@ -41,7 +42,7 @@ if "${CXX:-false}" -c p.cpp -o pcpp.o >/dev/null 2>&1; then ok "CXX compiles a p
 else bad "CXX (${CXX:-unset}) cannot compile a program"; fi
 
 # the tools
-for t in fobis fpm python3 cmake ninja pkg-config; do
+for t in fobis fpm python3 cmake ninja pkg-config cpp; do
   if command -v "$t" >/dev/null 2>&1; then ok "$t: $(command -v "$t")"; else bad "$t is not on PATH"; fi
 done
 if python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null; then

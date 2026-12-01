@@ -115,6 +115,10 @@ COPY --from=tools /opt/tools /opt/tools
 COPY --from=tools /opt/node /opt/node
 COPY --from=tools /opt/pwsh /opt/pwsh
 RUN /opt/toolchain/install-venv.sh
+# FoBiS runs cpp to resolve #ifdef-guarded `use` lines, else it scans the raw text. The gcc of the other images brings
+# it, this image has no gcc. Its own layer: the afar layer (an 11.7 GB download) stays cached
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cpp \
+ && rm -rf /var/lib/apt/lists/*
 
 ENV PATH=/opt/venv/bin:/opt/tools/bin:/opt/cmake/bin:${PATH}
 
