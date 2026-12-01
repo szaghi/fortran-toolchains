@@ -209,6 +209,8 @@ Environment that consumers rely on: `PATH` (venv, `/opt/tools/bin`, `/opt/cmake/
   resumes at its old byte offset in the new file (a `syntax error near unexpected token` that is not in the file).
 - **Tags are mutable.** All consumers track the floating `:gnu-16.2`, so a push reaches every project's next CI run.
   A second build on the same day overwrites the date tag.
+- **Every download retries** (`--retry 5 --retry-all-errors`; `install-tools.sh` wraps `curl`): GitHub's release CDN
+  fails transiently (HTTP 618 failed two amd Build jobs on 2026-12-01). A new `curl` in a recipe takes the same flags.
 - **Upstream checksum files are not uniform**: PowerShell's `hashes.sha256` is UTF-16LE with CRLF (`iconv` first);
   ninja, ShellCheck and fish publish none.
 - h5py's wheel bundles its own serial HDF5 (2.0.0 with h5py 3.16.0), distinct from `/opt/hdf5`; the file format is

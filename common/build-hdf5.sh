@@ -13,7 +13,7 @@ cc=${1:?usage: build-hdf5.sh <mpicc> <mpifort>} fc=${2:?usage: build-hdf5.sh <mp
 
 prefix=${HDF5_PREFIX:-/opt/hdf5} tmp=${TMPDIR:-/tmp}
 src=$tmp/hdf5-${HDF5_COMMIT:?} build=$tmp/hdf5-build
-curl -fsSL "https://github.com/HDFGroup/hdf5/archive/$HDF5_COMMIT.tar.gz" | tar xz -C "$tmp"
+curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "https://github.com/HDFGroup/hdf5/archive/$HDF5_COMMIT.tar.gz" | tar xz -C "$tmp"
 cmake -S "$src" -B "$build" \
       -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_C_COMPILER="$cc" -DCMAKE_Fortran_COMPILER="$fc" \

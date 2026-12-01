@@ -49,7 +49,7 @@ RUN --mount=type=cache,id=afar-drop,target=/var/cache/afar,sharing=locked \
  && drop=therock-afar-${AFAR}-${AFAR_BUILD} \
  && f=/var/cache/afar/$drop.tar.bz2 \
  && if ! echo "$AFAR_MD5  $f" | md5sum -c --status 2>/dev/null; then \
-      rm -f "$f" && curl -fL --retry 5 --no-progress-meter -o "$f" "https://repo.radeon.com/rocm/misc/flang/$drop.tar.bz2" \
+      rm -f "$f" && curl -fL --retry 5 --retry-all-errors --retry-delay 3 --no-progress-meter -o "$f" "https://repo.radeon.com/rocm/misc/flang/$drop.tar.bz2" \
       && echo "$AFAR_MD5  $f" | md5sum -c; fi \
  && /opt/toolchain/afar-trim.sh "$f" /opt/afar
 
@@ -70,7 +70,7 @@ ARG JOBS=8
 RUN apt-get update && apt-get install -y --no-install-recommends zlib1g-dev && rm -rf /var/lib/apt/lists/*
 
 # Open MPI, with the Fortran bindings (mpi_f08) of this amdflang, its C side amdclang
-RUN curl -fsSL https://download.open-mpi.org/release/open-mpi/v${OPENMPI%.*}/openmpi-${OPENMPI}.tar.bz2 | tar xj -C /tmp \
+RUN curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 https://download.open-mpi.org/release/open-mpi/v${OPENMPI%.*}/openmpi-${OPENMPI}.tar.bz2 | tar xj -C /tmp \
  && cd /tmp/openmpi-${OPENMPI} \
  && ./configure --prefix=/opt/openmpi --enable-mpi-fortran=all --with-pmix=internal --with-hwloc=internal \
                 --with-libevent=internal CC=amdclang CXX=amdclang++ FC=amdflang > /tmp/openmpi-configure.log \

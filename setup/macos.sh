@@ -51,8 +51,8 @@ case ${1:?usage: macos.sh tools lite|full [packages...] | hdf5} in
     cmake=$(pin CMAKE) f=cmake-$(pin CMAKE)-macos-universal.tar.gz
     if [ ! -x "$home/cmake/CMake.app/Contents/bin/cmake" ]; then
       mkdir -p "$home/cmake" && cd "$home"
-      curl -fsSLO "https://github.com/Kitware/CMake/releases/download/v$cmake/$f"
-      curl -fsSL "https://github.com/Kitware/CMake/releases/download/v$cmake/cmake-$cmake-SHA-256.txt" \
+      curl -fsSLO --retry 5 --retry-all-errors --retry-delay 3 "https://github.com/Kitware/CMake/releases/download/v$cmake/$f"
+      curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "https://github.com/Kitware/CMake/releases/download/v$cmake/cmake-$cmake-SHA-256.txt" \
         | grep " $f\$" | shasum -a 256 -c
       tar xzf "$f" -C "$home/cmake" --strip-components=1 && rm "$f"
     fi

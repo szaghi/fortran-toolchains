@@ -40,7 +40,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # Open MPI, with the Fortran bindings (mpi_f08) of this gfortran
-RUN curl -fsSL https://download.open-mpi.org/release/open-mpi/v${OPENMPI%.*}/openmpi-${OPENMPI}.tar.bz2 | tar xj -C /tmp \
+RUN curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 https://download.open-mpi.org/release/open-mpi/v${OPENMPI%.*}/openmpi-${OPENMPI}.tar.bz2 | tar xj -C /tmp \
  && cd /tmp/openmpi-${OPENMPI} \
  && ./configure --prefix=/opt/openmpi --enable-mpi-fortran=all --with-pmix=internal --with-hwloc=internal \
                 --with-libevent=internal CC=gcc CXX=g++ FC=gfortran > /tmp/openmpi-configure.log \

@@ -13,6 +13,8 @@ work=$(mktemp -d); cd "$work"
 trap 'rm -rf "$work"' EXIT
 gh=https://github.com
 mkdir -p /opt/tools/bin
+# every download retried: GitHub's release CDN fails transiently (HTTP 618 in Build, 2026-12-01; exit 2 locally)
+curl() { command curl --retry 5 --retry-all-errors --retry-delay 3 "$@"; }
 
 get() {
   local f
