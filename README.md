@@ -12,6 +12,7 @@ images check it while building. The plan (more vendors, macOS/Windows setups, re
 | `ghcr.io/szaghi/fortran-toolchains:gnu-16.2-lite` | gfortran 16.2.0 and the tools: no MPI, no HDF5 |
 | `ghcr.io/szaghi/fortran-toolchains:gnu-16.2-gui` | `gnu-16.2` + the X11/Wayland development headers (SDL), Xvfb (`xvfb-run`), Mesa llvmpipe (OpenGL without a GPU) |
 | `ghcr.io/szaghi/fortran-toolchains:nvhpc-26.9` | nvfortran 26.9 (NVIDIA HPC SDK, Ubuntu 24.04), its HPC-X Open MPI 5.0 and CUDA 13.3, math libraries (cuFFT, cuBLAS, ...); HDF5 2.3.0 built by nvfortran; zlib, LZ4, LZMA, FFTW 3; the tools. Compile and CPU runs: the hosted runners have no GPU. Also `-lite` (no HDF5), `-gui` |
+| `ghcr.io/szaghi/fortran-toolchains:amd-24.4-lite` | amdflang from AMD's AFAR drop 24.4.0 (TheRock, ROCm 10.3; Thera's compiler), amdclang/amdclang++ for the C side (Ubuntu 24.04); OpenMP offload compiles and links for any AMD GPU target (`--offload-arch`, `-lamdhip64`) and runs on the host; the tools. The drop's 27.6 GB are trimmed to its LLVM toolchain and the HIP runtime (1.2 GB) |
 | `ghcr.io/szaghi/fortran-toolchains:oneapi-2026.2` | Intel ifx 2026.2.0 and Intel MPI 2021.19.0 (Ubuntu 24.04, gcc 13 for the C side); HDF5 2.3.0 built by ifx; zlib, LZ4, LZMA, FFTW 3; the tools. Also `-lite` (no Intel MPI development files, no HDF5), `-gui` |
 
 **The tools**, in every image: FoBiS 3.19.2, ford 7.0.13, formal 0.2.21, numpy 2.5.3, h5py 3.16.0 (venv `/opt/venv`);
@@ -21,7 +22,7 @@ git, jq, GNU awk, make, pkg-config, curl.
 The same stack as the workstations (Lmod `gcc/16.2.0`, `openmpi/5.0.11-gnu16.2.0`, ADAM's `lib/hdf5/develop/gnu/16.2.0`),
 but HDF5 has the deflate filter. Each image is also tagged with its build date (`gnu-16.2-20261111`) to pin a build.
 
-Compressed (pulled) sizes: `gnu-16.2` 0.9 GB, `oneapi-2026.2` 1.7 GB, `nvhpc-26.9` 3.9 GB (9 GB on disk; a hosted
+Compressed (pulled) sizes: `gnu-16.2` 0.9 GB, `amd-24.4-lite` 0.75 GB (3.2 GB on disk), `oneapi-2026.2` 1.7 GB, `nvhpc-26.9` 3.9 GB (9 GB on disk; a hosted
 `ubuntu-24.04` runner has 86 GB free on `/`). The NVIDIA SDK is trimmed of what compiling and CPU runs do not need: profilers,
 examples, NCCL, NVSHMEM, CUDA forward compatibility, the static math libraries.
 
@@ -63,10 +64,10 @@ Every toolchain, an image or a setup action, exports the same environment, so on
 
 | Variable | Meaning |
 |---|---|
-| `FC`, `CC`, `CXX` | the Fortran compiler; the C/C++ companions (gcc/g++ beside gfortran, nvfortran and ifx; Apple clang on macOS) |
+| `FC`, `CC`, `CXX` | the Fortran compiler; the C/C++ companions (gcc/g++ beside gfortran, nvfortran and ifx; amdclang/amdclang++ beside amdflang; Apple clang on macOS) |
 | `MPIFC`, `MPIRUN`, `HDF5_ROOT` | with MPI (the `full` flavour): the MPI Fortran wrapper, the launcher, HDF5 (`include/`, static `lib/`) |
-| `TOOLCHAIN` | the toolchain id: `linux-gnu-16.2`, `linux-nvhpc-26.9`, `linux-oneapi-2026.2`, `macos-gnu`, `windows-gnu`, `linux-bare` |
-| `TOOLCHAIN_OS`, `TOOLCHAIN_FAMILY` | `linux`, `macos`, `windows`; `gnu`, `nvf`, `intel` (also the suffix of the fobos modes: `tests-$TOOLCHAIN_FAMILY`) |
+| `TOOLCHAIN` | the toolchain id: `linux-gnu-16.2`, `linux-nvhpc-26.9`, `linux-oneapi-2026.2`, `linux-amd-24.4`, `macos-gnu`, `windows-gnu`, `linux-bare` |
+| `TOOLCHAIN_OS`, `TOOLCHAIN_FAMILY` | `linux`, `macos`, `windows`; `gnu`, `nvf`, `intel`, `amd` (also the suffix of the fobos modes: `tests-$TOOLCHAIN_FAMILY`) |
 
 and `fobis`, `fpm`, `python3` (>= 3.11), `cmake`, `ninja`, `pkg-config` on `PATH`.
 

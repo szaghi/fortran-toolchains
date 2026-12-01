@@ -30,6 +30,7 @@ case $vendor in
   gnu)    version=$(value GCC) ;;
   nvhpc)  version=$(value NVHPC) ;;
   oneapi) version=$(value IFX) ;;
+  amd)    version=$(value AFAR) ;;
   *)      echo "error: no version rule for vendor '$vendor'" >&2; exit 2 ;;
 esac
 tag="$registry:$vendor-$(cut -d. -f1,2 <<< "$version")"

@@ -94,8 +94,9 @@ version bump reaches every caller unchanged (rule 3). `TOOLCHAIN` inside the ima
 
 **Environment contract**, exported by every toolchain, container or setup alike:
 `FC CC CXX MPIFC MPIRUN HDF5_ROOT`; `TOOLCHAIN` (the id), `TOOLCHAIN_OS` (`linux|macos|windows`),
-`TOOLCHAIN_FAMILY` (`gnu|nvf|intel`); fobis, fpm, python ≥ 3.11, cmake, ninja, pkg-config on `PATH`. `CC`/`CXX` are the
-platform's natural companions (Apple clang on macOS; gcc/g++ beside nvfortran and ifx, which link libstdc++).
+`TOOLCHAIN_FAMILY` (`gnu|nvf|intel|amd`); fobis, fpm, python ≥ 3.11, cmake, ninja, pkg-config on `PATH`. `CC`/`CXX` are the
+platform's natural companions (Apple clang on macOS; gcc/g++ beside nvfortran and ifx, which link libstdc++;
+amdclang/amdclang++ beside amdflang, one LLVM toolchain as on Thera).
 
 **Project script**: input `script` (default `scripts/ci/matrix.sh`), run with the contract environment. The same
 script runs on WSL, in `docker run <image>`, and in CI; per-compiler differences are `case $TOOLCHAIN_FAMILY` in it
