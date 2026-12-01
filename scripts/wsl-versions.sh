@@ -5,6 +5,8 @@
 #   scripts/wsl-versions.sh           table of pinned vs WSL, exit 1 on any drift or missing component
 #   scripts/wsl-versions.sh --write   rewrite versions.env with the WSL versions (HDF5_COMMIT is kept), then exit 0
 #
+# The CI-only keys (ci_only: the amd image's AFAR drop, not installed on WSL) are listed, never checked nor rewritten.
+#
 # Environment: ADAM_DIR (default ~/fortran/adam), whose lib/hdf5/develop/gnu/<GCC> build gives the HDF5 version and
 # whose exe/.regression-venv gives numpy and h5py.
 set -euo pipefail
@@ -50,19 +52,21 @@ wsl[NUMPY]=$(version_of "$venv_py" -c 'import numpy; print(numpy.__version__)')
 wsl[H5PY]=$(version_of "$venv_py" -c 'import h5py; print(h5py.__version__)')
 
 keys=$(grep -oE '^[A-Z0-9_]+=' "$pins" | tr -d =)
+# pinned for CI only, the exception to the WSL rule (versions.env says why)
+ci_only=' AFAR AFAR_BUILD AFAR_MD5 '
 
 if [[ ${1:-} == --write ]]; then
   for k in $keys; do
-    [[ $k == HDF5_COMMIT ]] && continue
+    [[ $k == HDF5_COMMIT || $ci_only == *" $k "* ]] && continue
     [[ -n ${wsl[$k]:-} ]] || { echo "error: $k not found on WSL, versions.env not written" >&2; exit 1; }
   done
   tmp=$(mktemp)
   while IFS= read -r line; do
     k=${line%%=*}
-    if [[ $line =~ ^[A-Z0-9_]+= && $k != HDF5_COMMIT ]]; then echo "$k=${wsl[$k]}"; else echo "$line"; fi
+    if [[ $line =~ ^[A-Z0-9_]+= && $k != HDF5_COMMIT && $ci_only != *" $k "* ]]; then echo "$k=${wsl[$k]}"; else echo "$line"; fi
   done < "$pins" > "$tmp"
   cat "$tmp" > "$pins" && rm -f "$tmp"   # keeps the mode of versions.env (mktemp makes 600)
-  echo "versions.env rewritten from WSL (HDF5_COMMIT kept: check it against the source of the HDF5 build)"
+  echo "versions.env rewritten from WSL (HDF5_COMMIT and the CI-only keys kept: check HDF5_COMMIT against the source of the HDF5 build)"
   exit 0
 fi
 
@@ -72,6 +76,10 @@ for k in $keys; do
   pinned=$(sed -n "s/^$k=//p" "$pins")
   if [[ $k == HDF5_COMMIT ]]; then
     printf '%-12s %-14s %-14s %s\n' "$k" "${pinned:0:12}" - 'not checkable on WSL'
+    continue
+  fi
+  if [[ $ci_only == *" $k "* ]]; then
+    printf '%-12s %-14s %-14s %s\n' "$k" "${pinned:0:12}" - 'CI-only, not checked on WSL'
     continue
   fi
   have=${wsl[$k]:-}

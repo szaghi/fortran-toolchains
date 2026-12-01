@@ -162,7 +162,10 @@ Environment that consumers rely on: `PATH` (venv, `/opt/tools/bin`, `/opt/cmake/
   stacks, not the apt `/usr/bin/gfortran`). Read versions from the WSL box (`scripts/wsl-versions.sh --write`), never
   from a consumer's workflow. When CI needs a newer tool than WSL has, WSL is upgraded first. No image is kept for an
   old version: repos still on older ones get ported. MPI and HDF5 match the workstation build (ADAM's HDF5 commit);
-  the only intended difference is HDF5's deflate filter.
+  the only intended difference is HDF5's deflate filter. The rule maps what *is* on WSL; it is not tight: a component
+  CI needs and WSL does not have is pinned **CI-only** (`ci_only` in `scripts/wsl-versions.sh`, listed, never checked
+  nor rewritten; a comment in `versions.env` says why). The one so far: the `amd` image's AFAR drop (owner, #4 D2). Do
+  not install a CI-only component on WSL to satisfy the rule.
 - A new pin: a line in `versions.env`, a probe in `scripts/wsl-versions.sh` and in `common/check-versions.sh`, an `ARG`
   in the stage that uses it, its name in that flavour's `check-versions.sh` call.
 - A new vendor: a directory with its `Dockerfile` (reusing `common/`), a version rule in `scripts/build.sh`

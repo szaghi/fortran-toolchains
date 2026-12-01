@@ -212,5 +212,7 @@ X server under Xvfb with Mesa's llvmpipe (`common/check-image.sh`).
 
 `versions.env` holds every version, each the latest installed on the WSL development box. `scripts/wsl-versions.sh`
 (run there) compares the two and exits 1 on any drift; `scripts/wsl-versions.sh --write` rewrites `versions.env` from
-WSL. When CI needs a newer tool than WSL has, WSL is upgraded first; the images follow. A new vendor is a directory
+WSL. When CI needs a newer tool than WSL has, WSL is upgraded first; the images follow. A component that only CI has
+is pinned CI-only: the AFAR drop of the `amd` image (`AFAR`, `AFAR_BUILD`, `AFAR_MD5`), which WSL does not install;
+`scripts/wsl-versions.sh` lists it as such and `--write` keeps it. A new vendor is a directory
 with its Dockerfile, a version rule in `scripts/build.sh`, and an entry in the workflow's matrix and `paths` filter.
