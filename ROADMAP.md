@@ -15,7 +15,8 @@ the reusable workflows that use them. The FoBiS scaffold shrinks to thin per-rep
    and no compatibility floor (older gfortran, older HDF5) is tested.
 4. **Workflows are reusable and project-agnostic** (`workflow_call` here); the scaffold renders only callers with
    per-project inputs.
-5. Out of scope: medooza and the clusters (handled separately), AMD (ROCm/amdflang), GPU execution.
+5. Out of scope: medooza and the clusters (handled separately), GPU execution. AMD came in with #4: the `amd` image
+   (amdflang from the AFAR drop Thera runs; compile and CPU runs only).
 
 ## Versions
 
@@ -89,6 +90,7 @@ version bump reaches every caller unchanged (rule 3). `TOOLCHAIN` inside the ima
 | `linux-gnu` | ubuntu-24.04 | container `gnu-16.2` (`-gui` with `display: true`) |
 | `linux-nvhpc` | ubuntu-24.04 | container `nvhpc-26.9` (compile and CPU run only) |
 | `linux-oneapi` | ubuntu-24.04 | container `oneapi-2026.2` |
+| `linux-amd` | ubuntu-24.04 | container `amd-24.4` (amdflang, AFAR 24.4.0; compile and CPU run only) |
 | `macos-gnu` | macos-15 (arm64) | `setup-macos` (Homebrew gcc, the WSL major) |
 | `windows-gnu` | windows-latest | `setup-windows` (MSYS2 UCRT64) |
 
@@ -156,5 +158,5 @@ sources renamed `PENF_R16P`, so its make install failed (found by `install`, 202
 
 ## Deferred
 
-AMD (TheRock/amdflang, gfx103X on WSL); LLVM flang (source only on WSL, not built); GPU execution (needs a
+LLVM flang (source only on WSL, not built); GPU execution (needs a
 self-hosted or paid GPU runner); linux/arm64 images; medooza and the clusters.

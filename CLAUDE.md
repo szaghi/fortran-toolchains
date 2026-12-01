@@ -7,8 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Container images of the Fortran toolchains that the projects under `~/fortran/` use in CI and to reproduce CI locally.
 Each image is **one compiler plus the MPI and HDF5 built by that compiler**, so every `.mod` (`mpi_f08`, `hdf5`) is
 readable by the image's compiler. One Dockerfile per vendor: `gnu/` (gfortran 16.2.0, Open MPI 5.0.11), `nvhpc/`
-(nvfortran 26.9, HPC-X, CUDA 13.3), `oneapi/` (ifx 2026.2.0, Intel MPI 2021.19.0), each with HDF5 develop `ab5df552`
-(2.3.0) built by its compiler; three flavours, published as `ghcr.io/szaghi/fortran-toolchains:<vendor>-<major.minor>`
+(nvfortran 26.9, HPC-X, CUDA 13.3), `oneapi/` (ifx 2026.2.0, Intel MPI 2021.19.0), `amd/` (amdflang from the AFAR
+drop 24.4.0, Open MPI 5.0.11; CI-only, not on WSL), each with HDF5 develop `ab5df552` (2.3.0) built by its compiler;
+three flavours, published as `ghcr.io/szaghi/fortran-toolchains:<vendor>-<major.minor>`
 (`full`), `…-lite`, `…-gui`, each also tagged `<tag>-YYYYMMDD`. Where it is going (more vendors, macOS/Windows setups,
 reusable workflows, a thin FoBiS scaffold): `ROADMAP.md`, tracked in issue #2.
 
@@ -73,7 +74,12 @@ never in the project's own tree: the container writes as root).
   a tool bump never rebuilds HDF5; `tools`), a compiler stage, a `build` stage (HDF5, and in `gnu` Open MPI first),
   and the public flavours: `lite` (compiler + tools + venv), `full` (+ MPI development, HDF5, FFTW, LZ4, LZMA), `gui`
   (+ X11/Wayland headers, Xvfb, Mesa).
-- **Bases.** `gnu` builds on the official `gcc:<ver>` (Debian) and compiles Open MPI. `nvhpc` and `oneapi` build on
+- **Bases.** `gnu` builds on the official `gcc:<ver>` (Debian) and compiles Open MPI. `amd` builds on `ubuntu:$UBUNTU` from AMD's AFAR
+  drop (a 11.7 GB tarball, md5 `AFAR_MD5`, in a BuildKit cache mount so a local rebuild does not download it again; CI
+  starts with an empty mount), extracted and trimmed by `amd/afar-trim.sh` (27.6 → 1.2 GB: the LLVM toolchain and the
+  HIP runtime OpenMP offload links), C side amdclang, binutils installed explicitly (nothing else pulls it in; Open
+  MPI's configure needs `nm`), Open MPI compiled with amdflang; `amd/check-amd.sh` checks OpenMP host and offload
+  (gfx942, host fallback), C++ and a static library at build time. `nvhpc` and `oneapi` build on
   `ubuntu:$UBUNTU` (the WSL box's distribution) and install the SDK from the vendor's apt repository at the exact WSL
   version (`apt-cache madison` resolves `<ver>-<build>`: a bare package name would take a newer patch release). The
   SDK environment their `vars.sh`/modulefile would set is written as `ENV` (no CI step sources anything). `nvhpc`'s SDK

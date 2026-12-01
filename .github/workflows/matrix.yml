@@ -8,7 +8,7 @@ name: Matrix
 #     matrix:
 #       uses: szaghi/fortran-toolchains/.github/workflows/matrix.yml@v1
 #       with:
-#         toolchains: linux-gnu linux-nvhpc linux-oneapi macos-gnu windows-gnu
+#         toolchains: linux-gnu linux-nvhpc linux-oneapi linux-amd macos-gnu windows-gnu
 #         script: scripts/ci/matrix.sh
 #
 # Toolchain ids carry no version: the plan resolves them to the current images (versions.env). The setup actions and
@@ -19,7 +19,7 @@ on:
   workflow_call:
     inputs:
       toolchains:
-        description: toolchain ids, space separated (linux-gnu, linux-nvhpc, linux-oneapi, macos-gnu, windows-gnu)
+        description: toolchain ids, space separated (linux-gnu, linux-nvhpc, linux-oneapi, linux-amd, macos-gnu, windows-gnu)
         type: string
         required: true
       script:

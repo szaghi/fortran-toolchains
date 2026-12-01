@@ -23,7 +23,7 @@ on:
         type: string
         required: true
       toolchain:
-        description: a Linux toolchain id (linux-gnu, linux-nvhpc, linux-oneapi)
+        description: a Linux toolchain id (linux-gnu, linux-nvhpc, linux-oneapi, linux-amd)
         type: string
         default: linux-gnu
       working-directory:

@@ -25,7 +25,7 @@ jobs:
   matrix:
     uses: ./.github/workflows/matrix.yml
     with:
-      toolchains: linux-gnu linux-nvhpc linux-oneapi macos-gnu windows-gnu
+      toolchains: linux-gnu linux-nvhpc linux-oneapi linux-amd macos-gnu windows-gnu
       working-directory: tests/fixture
       toolchains-ref: ''
 

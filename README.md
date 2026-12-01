@@ -47,7 +47,7 @@ Nothing is installed when the job runs. The images set:
 - `PKG_CONFIG_PATH` with `/opt/hdf5/lib/pkgconfig`: fpm's `hdf5 = "*"` metapackage finds HDF5 there. The library is static
   only, so its `.pc` files carry the whole link line (`hdf5_f90cstub`, `m`, `dl`, `z`) in `Libs`, also without `--static`
   (static libraries: link `hdf5_fortran hdf5_f90cstub hdf5 z dl m`);
-- with Open MPI (`gnu`, `nvhpc`'s HPC-X): `OMPI_ALLOW_RUN_AS_ROOT=1`, `OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1` (containers
+- with Open MPI (`gnu`, `amd`, `nvhpc`'s HPC-X): `OMPI_ALLOW_RUN_AS_ROOT=1`, `OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1` (containers
   run as root) and oversubscription by default (`mpirun -np 4` on a 2-core runner); Intel MPI needs neither;
 - git `safe.directory = *` (system config): `actions/checkout` marks the workspace safe only in a temporary `HOME`, so
   without it every later `git` of the job dies with "detected dubious ownership" (root on a checkout owned by the runner
@@ -169,7 +169,7 @@ Every workflow but `install.yml` takes `working-directory` (the project inside t
 `release.yml` `apt-packages`. A nightly run is a
 caller's `schedule` on any of them.
 
-**Toolchain ids carry no version** (`linux-gnu`, `linux-nvhpc`, `linux-oneapi`, `macos-gnu`, `windows-gnu`): the
+**Toolchain ids carry no version** (`linux-gnu`, `linux-nvhpc`, `linux-oneapi`, `linux-amd`, `macos-gnu`, `windows-gnu`): the
 workflows resolve them to the current images (`scripts/plan.sh`, from `versions.env`), so a version bump reaches every
 project without touching its workflows.
 
@@ -196,11 +196,13 @@ scripts/build.sh nvhpc full        # ...:nvhpc-26.9      (oneapi: ...:oneapi-202
 scripts/build.sh gnu full --tag    # print the tag; --build-args prints the build arguments
 ```
 
-One Dockerfile per vendor (`gnu/`, `nvhpc/`, `oneapi/`), the flavours as its build targets, the versions as build
+One Dockerfile per vendor (`gnu/`, `nvhpc/`, `oneapi/`, `amd/`), the flavours as its build targets, the versions as build
 arguments from `versions.env`, the build context the repository root: the recipes every vendor shares (base packages,
 tools, venv, HDF5, checks) are the scripts of `common/`. `gnu` builds on the official `gcc` image (Debian) and compiles
 Open MPI; `nvhpc` and `oneapi` build on Ubuntu (the WSL box's) and install the vendor's SDK from its apt repository at
-the exact WSL version. A cold `gnu` build takes about 5 minutes on 16 cores; `nvhpc` downloads 5 GB. The *Build* workflow builds and pushes
+the exact WSL version; `amd` builds on Ubuntu from AMD's AFAR drop (a tarball, md5-checked, kept in a BuildKit cache
+mount so a local rebuild does not download it again; `amd/afar-trim.sh` keeps 1.2 GB of its 27.6 GB) and compiles
+Open MPI with amdflang. A cold `gnu` build takes about 5 minutes on 16 cores; `nvhpc` downloads 5 GB, `amd` 11.7 GB. The *Build* workflow builds and pushes
 every (vendor, flavour) when a vendor directory, `common/`, `versions.env`, `scripts/build.sh` or the workflow changes on
 `main`, or on demand.
 

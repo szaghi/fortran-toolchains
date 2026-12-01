@@ -1,5 +1,5 @@
 [modes]
-modes = tests-gnu tests-nvf tests-intel tests-gnu-coverage examples-gnu
+modes = tests-gnu tests-nvf tests-intel tests-amd tests-gnu-coverage examples-gnu
 
 [common]
 src       = src/lib/ src/tests/
@@ -23,6 +23,11 @@ cflags   = -c -O0 -g -Mbounds
 template = common
 compiler = intel_nextgen
 cflags   = -c -O0 -g -check all
+
+[tests-amd]
+template = common
+compiler = amd
+cflags   = -c -O0 -g
 
 [tests-gnu-coverage]
 template = common

@@ -1,6 +1,6 @@
 name: Build
 
-# Builds the toolchain images and pushes them to GHCR. One job per (vendor, flavour: gnu, nvhpc, oneapi × lite, full, gui): scripts/build.sh gives the tag
+# Builds the toolchain images and pushes them to GHCR. One job per (vendor, flavour: gnu, nvhpc, oneapi, amd × lite, full, gui): scripts/build.sh gives the tag
 # (<vendor>-<major.minor> for the full flavour, <vendor>-<major.minor>-<flavour> for the others) and the build
 # arguments (versions.env, the versions installed on the WSL box). Each image is also tagged <tag>-<date> so a project
 # can pin a build. Built when a vendor directory, versions.env, scripts/build.sh or this workflow changes on main, or
@@ -9,7 +9,7 @@ name: Build
 on:
   push:
     branches: [main]
-    paths: ['gnu/**', 'nvhpc/**', 'oneapi/**', 'common/**', 'versions.env', 'scripts/build.sh', '.dockerignore',
+    paths: ['gnu/**', 'nvhpc/**', 'oneapi/**', 'amd/**', 'common/**', 'versions.env', 'scripts/build.sh', '.dockerignore',
             '.github/workflows/build.yml']
   workflow_dispatch:
 
@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        vendor: [gnu, nvhpc, oneapi]
+        vendor: [gnu, nvhpc, oneapi, amd]
         flavour: [lite, full, gui]
 
     steps:
