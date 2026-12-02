@@ -4,6 +4,8 @@
 #
 #   scripts/wsl-versions.sh           table of pinned vs WSL, exit 1 on any drift or missing component
 #   scripts/wsl-versions.sh --write   rewrite versions.env with the WSL versions (HDF5_COMMIT is kept), then exit 0
+#   scripts/wsl-versions.sh --print   the WSL versions as KEY=VALUE lines (empty when not found), read by
+#                                     scripts/upstream-versions.py
 #
 # The CI-only keys (ci_only: the amd image's AFAR drop, not installed on WSL) are listed, never checked nor rewritten.
 #
@@ -54,6 +56,14 @@ wsl[H5PY]=$(version_of "$venv_py" -c 'import h5py; print(h5py.__version__)')
 keys=$(grep -oE '^[A-Z0-9_]+=' "$pins" | tr -d =)
 # pinned for CI only, the exception to the WSL rule (versions.env says why)
 ci_only=' AFAR AFAR_BUILD AFAR_MD5 '
+
+if [[ ${1:-} == --print ]]; then
+  for k in $keys; do
+    [[ $k == HDF5_COMMIT || $ci_only == *" $k "* ]] && continue
+    echo "$k=${wsl[$k]:-}"
+  done
+  exit 0
+fi
 
 if [[ ${1:-} == --write ]]; then
   for k in $keys; do

@@ -218,5 +218,8 @@ X server under Xvfb with Mesa's llvmpipe (`common/check-image.sh`).
 (run there) compares the two and exits 1 on any drift; `scripts/wsl-versions.sh --write` rewrites `versions.env` from
 WSL. When CI needs a newer tool than WSL has, WSL is upgraded first; the images follow. A component that only CI has
 is pinned CI-only: the AFAR drop of the `amd` image (`AFAR`, `AFAR_BUILD`, `AFAR_MD5`), which WSL does not install;
-`scripts/wsl-versions.sh` lists it as such and `--write` keeps it. A new vendor is a directory
+`scripts/wsl-versions.sh` lists it as such and `--write` keeps it. What to upgrade on WSL first:
+`scripts/upstream-versions.py` compares what WSL has with the newest stable upstream release of each component (GNU's
+release directories, the GitHub releases or tags, NVIDIA's and Intel's apt repositories, PyPI, nodejs.org, Ubuntu's
+LTS list), `--json` for a document, `--strict` to exit 1 when something newer exists; it installs nothing. A new vendor is a directory
 with its Dockerfile, a version rule in `scripts/build.sh`, and an entry in the workflow's matrix and `paths` filter.

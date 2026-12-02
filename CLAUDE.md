@@ -24,6 +24,8 @@ scripts/build.sh gnu full --tag                    # the tag; --build-args: the 
 
 # the versions rule: versions.env vs the WSL box (exit 1 on drift); --write rewrites versions.env from WSL
 scripts/wsl-versions.sh
+# what is newer upstream than WSL (WSL from `wsl-versions.sh --print`; --json, --strict exits 1 when anything is newer)
+scripts/upstream-versions.py
 
 # rerun the checks in a built image (the same commands the Dockerfile runs)
 docker run --rm ghcr.io/szaghi/fortran-toolchains:gnu-16.2 bash -c 'cd /tmp \
