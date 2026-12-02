@@ -26,6 +26,8 @@ scripts/build.sh gnu full --tag                    # the tag; --build-args: the 
 scripts/wsl-versions.sh
 # what is newer upstream than WSL (WSL from `wsl-versions.sh --print`; --json, --strict exits 1 when anything is newer)
 scripts/upstream-versions.py
+# every pin fetchable where the recipes fetch it (nothing downloaded; also the first CI job): before pushing a pin change
+scripts/check-pins.sh
 # install on WSL: the plan only, then --yes runs it (sudo for apt/.deb; GCC/Open MPI built with nice, half the cores)
 scripts/upstream-versions.py --install all          # or NAME[=VERSION]...; then scripts/wsl-versions.sh --write
 
@@ -111,7 +113,16 @@ never in the project's own tree: the container writes as root).
   source down (Launchpad, 2026-11-17) would otherwise fail every repository's first installer test.
 - **Contract workflow** (`.github/workflows/contract.yml`): the published `full` images as job containers (their tags
   computed by `scripts/build.sh` from `versions.env`, never written in the workflow) and the three setups on their
-  runners. Runs after a successful Build, and on changes to the actions or `common/`.
+  runners. Runs after a successful Build (images and setups), and on a push to the actions, `common/`, `setup/` or
+  `versions.env` (the setups only: on a push the published images are the previous commit's, and every change of an
+  image and of its check failed there until Build had published the new one; such a push triggers Build, hence the
+  image check).
+- **Pins check** (`scripts/check-pins.sh`): every `versions.env` and `setup/linux-bare-gcc.env` pin fetched where the
+  recipes fetch it (the tools' URLs from `common/install-tools.sh --urls`, the sources, Docker Hub tags, PyPI, the
+  vendors' apt indexes), nothing downloaded, ~15 s; the first job of Build, Contract and Selftest (the others need
+  it) and run by `scripts/wsl-versions.sh --write`. Run it before pushing a pin change. A fixed asset name made every
+  job fail on fpm 0.14.0 (2026-12-02: `gcc-14`, not `gcc-12`): `install-tools.sh` and `upstream-versions.py` find
+  fpm's asset from the release.
 - **Reusable workflows** (`workflow_call`: `test`, `matrix`, `generated`, `fpm`, `docs`, `release`, `install`; README
   has the table): a `plan` job
   resolves version-less toolchain ids (`linux-gnu`, `macos-gnu`, ...) through `scripts/plan.sh` (images from

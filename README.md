@@ -218,7 +218,9 @@ X server under Xvfb with Mesa's llvmpipe (`common/check-image.sh`).
 (run there) compares the two and exits 1 on any drift; `scripts/wsl-versions.sh --write` rewrites `versions.env` from
 WSL. When CI needs a newer tool than WSL has, WSL is upgraded first; the images follow. A component that only CI has
 is pinned CI-only: the AFAR drop of the `amd` image (`AFAR`, `AFAR_BUILD`, `AFAR_MD5`), which WSL does not install;
-`scripts/wsl-versions.sh` lists it as such and `--write` keeps it. What to upgrade on WSL first:
+`scripts/wsl-versions.sh` lists it as such and `--write` keeps it, then runs `scripts/check-pins.sh`, which checks
+that every pin can be fetched where the images and setups fetch it (also the first job of Build, Contract and Selftest:
+a pin that cannot be fetched fails there in seconds). What to upgrade on WSL first:
 `scripts/upstream-versions.py` compares what WSL has with the newest stable upstream release of each component (GNU's
 release directories, the GitHub releases or tags, NVIDIA's and Intel's apt repositories, PyPI, nodejs.org, Ubuntu's
 LTS list), `--json` for a document, `--strict` to exit 1 when something newer exists. `--install NAME[=VERSION]...`

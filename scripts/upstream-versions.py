@@ -350,6 +350,25 @@ def _binary(
     ]
 
 
+def _fpm(version: str) -> list[tuple[str, str]]:
+    """fpm's Linux x86_64 binary: its name carries the gcc that built it, which changes between releases (gcc-12 for
+    0.13.0, gcc-14 for 0.14.0): read from the release's assets, the newest gcc when there are several."""
+    assets = [
+        a["name"]
+        for a in github(f"repos/fortran-lang/fpm/releases/tags/v{version}")["assets"]
+    ]
+    binaries = [
+        a
+        for a in assets
+        if re.fullmatch(rf"fpm-{re.escape(version)}-linux-x86_64-gcc-\d+", a)
+    ]
+    if not binaries:
+        raise NotInstallable(f"fpm {version} has no linux-x86_64 binary")
+    name = max(binaries, key=version_key)
+    base = f"https://github.com/fortran-lang/fpm/releases/download/v{version}/{name}"
+    return _binary(base, "fpm", checksum_url=base + ".sha256")
+
+
 def _apt_upgrade(package: str) -> list[tuple[str, str]]:
     return [
         (
@@ -528,11 +547,7 @@ RECIPES = {
     "FORMAL": lambda v: _pipx("formal-ford2vitepress", v),
     "CMAKE": lambda v: _pipx("cmake", v),
     "NINJA": lambda v: _pipx("ninja", v),
-    "FPM": lambda v: _binary(
-        f"https://github.com/fortran-lang/fpm/releases/download/v{v}/fpm-{v}-linux-x86_64-gcc-14",
-        "fpm",
-        checksum_url=f"https://github.com/fortran-lang/fpm/releases/download/v{v}/fpm-{v}-linux-x86_64-gcc-14.sha256",
-    ),
+    "FPM": lambda v: _fpm(v),
     "SHELLCHECK": lambda v: _binary(
         f"https://github.com/koalaman/shellcheck/releases/download/v{v}/shellcheck-v{v}.linux.x86_64.tar.xz",
         "shellcheck",

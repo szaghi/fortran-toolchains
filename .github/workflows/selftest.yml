@@ -22,7 +22,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # every pin fetchable before anything builds on it (scripts/check-pins.sh): a bad pin fails here, in seconds, once
+  pins:
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Every pin can be fetched
+      run: scripts/check-pins.sh
+
   matrix:
+    needs: pins
     uses: ./.github/workflows/matrix.yml
     with:
       toolchains: linux-gnu linux-nvhpc linux-oneapi linux-amd macos-gnu windows-gnu
@@ -32,12 +43,14 @@ jobs:
   # the released path every project takes: toolchains-ref left at its default (v1), so the workflow checks this
   # repository out at v1 and sets the macOS and Windows toolchains up from that checkout
   matrix-v1:
+    needs: pins
     uses: ./.github/workflows/matrix.yml
     with:
       toolchains: linux-gnu macos-gnu windows-gnu
       working-directory: tests/fixture
 
   matrix-display:
+    needs: pins
     uses: ./.github/workflows/matrix.yml
     with:
       toolchains: linux-gnu
@@ -47,6 +60,7 @@ jobs:
       toolchains-ref: ''
 
   test:
+    needs: pins
     uses: ./.github/workflows/test.yml
     with:
       working-directory: tests/fixture
@@ -87,6 +101,7 @@ jobs:
   # the coverage run by the docs job itself, no deployment; the Pages permissions all the same: GitHub checks what a
   # called workflow's jobs request against the grant before any if (deploy's), and fails the whole run at startup
   docs-run:
+    needs: pins
     permissions:
       contents: read
       actions: read
@@ -128,6 +143,7 @@ jobs:
   # the fixture's v1.2.3 release, not published: the tarball, the notes and the installer as the release artifact (the
   # caller grants what publishing needs, as a project's does)
   release:
+    needs: pins
     permissions:
       contents: write
     uses: ./.github/workflows/release.yml
@@ -166,6 +182,7 @@ jobs:
   # the release of a project with a dependency (tests/fixture-deps uses PENF), not published: the dependency bundled in
   # the tarball (fortran-toolchains#3), the one-line installer (FoBiS#217) as an asset
   release-deps:
+    needs: pins
     permissions:
       contents: write
     uses: ./.github/workflows/release.yml
@@ -219,6 +236,7 @@ jobs:
   # a real release installed as its users do: PENF's latest, every build system its tarball carries (make, cmake,
   # fobis, fpm)
   install:
+    needs: pins
     uses: ./.github/workflows/install.yml
     with:
       repository: szaghi/PENF
@@ -226,6 +244,7 @@ jobs:
       toolchains-ref: ''
 
   generated:
+    needs: pins
     uses: ./.github/workflows/generated.yml
     with:
       command: bash scripts/docs_examples.sh
@@ -234,12 +253,14 @@ jobs:
       toolchains-ref: ''
 
   fpm:
+    needs: pins
     uses: ./.github/workflows/fpm.yml
     with:
       working-directory: tests/fixture
       toolchains-ref: ''
 
   fpm-oneapi:
+    needs: pins
     uses: ./.github/workflows/fpm.yml
     with:
       toolchain: linux-oneapi

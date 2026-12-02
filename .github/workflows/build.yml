@@ -22,8 +22,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # every pin fetchable before anything builds on it (scripts/check-pins.sh): a bad pin fails here, in seconds, once
+  pins:
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Every pin can be fetched
+      run: scripts/check-pins.sh
+
   image:
     name: ${{ matrix.vendor }} ${{ matrix.flavour }}
+    needs: pins
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

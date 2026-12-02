@@ -26,8 +26,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  plan:
+  # every pin fetchable before anything builds on it (scripts/check-pins.sh): a bad pin fails here, in seconds, once
+  pins:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+
+    - name: Every pin can be fetched
+      run: scripts/check-pins.sh
+
+  plan:
+    needs: pins
     runs-on: ubuntu-24.04
     outputs:
       images: ${{ steps.images.outputs.images }}
@@ -44,9 +55,13 @@ jobs:
         echo "images=$images" >> "$GITHUB_OUTPUT"
         echo "$images"
 
+  # the published images, checked after Build has published them (workflow_run) or on demand: on a push they are the
+  # previous commit's, checked with this commit's scripts (a change of an image and of its check failed here every
+  # time, and passed after Build: 20cc7fe, a40626f, 975f665); a push that changes an image triggers Build, hence this
   image:
     name: ${{ matrix.image }}
     needs: plan
+    if: github.event_name != 'push'
     runs-on: ubuntu-24.04
     container: ${{ matrix.image }}
     strategy:

@@ -3,7 +3,8 @@
 # (the rule of this repository). Run on WSL.
 #
 #   scripts/wsl-versions.sh           table of pinned vs WSL, exit 1 on any drift or missing component
-#   scripts/wsl-versions.sh --write   rewrite versions.env with the WSL versions (HDF5_COMMIT is kept), then exit 0
+#   scripts/wsl-versions.sh --write   rewrite versions.env with the WSL versions (HDF5_COMMIT is kept), then check that
+#                                     every pin can be fetched (scripts/check-pins.sh): exit 1 when one cannot
 #   scripts/wsl-versions.sh --print   the WSL versions as KEY=VALUE lines (empty when not found), read by
 #                                     scripts/upstream-versions.py
 #
@@ -77,7 +78,11 @@ if [[ ${1:-} == --write ]]; then
   done < "$pins" > "$tmp"
   cat "$tmp" > "$pins" && rm -f "$tmp"   # keeps the mode of versions.env (mktemp makes 600)
   echo "versions.env rewritten from WSL (HDF5_COMMIT and the CI-only keys kept: check HDF5_COMMIT against the source of the HDF5 build)"
-  exit 0
+  echo "checking that every pin can be fetched (scripts/check-pins.sh) ..."
+  status=0
+  out=$("$root/scripts/check-pins.sh") || status=$?
+  printf '%s\n' "$out" | grep -v '^ok' || true
+  exit "$status"
 fi
 
 drift=0
