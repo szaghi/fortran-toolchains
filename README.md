@@ -221,5 +221,9 @@ is pinned CI-only: the AFAR drop of the `amd` image (`AFAR`, `AFAR_BUILD`, `AFAR
 `scripts/wsl-versions.sh` lists it as such and `--write` keeps it. What to upgrade on WSL first:
 `scripts/upstream-versions.py` compares what WSL has with the newest stable upstream release of each component (GNU's
 release directories, the GitHub releases or tags, NVIDIA's and Intel's apt repositories, PyPI, nodejs.org, Ubuntu's
-LTS list), `--json` for a document, `--strict` to exit 1 when something newer exists; it installs nothing. A new vendor is a directory
+LTS list), `--json` for a document, `--strict` to exit 1 when something newer exists. `--install NAME[=VERSION]...`
+(or `--install all`, everything newer) prints how each would be installed on WSL, where it is installed today: pipx,
+nvm, a release binary in `~/.local/bin`, apt (sudo), NVIDIA's `.deb`, or a source build of GCC and Open MPI into `/opt`
+with its Lmod modulefile; `--yes` runs it (logs in `~/.cache/fortran-toolchains/install/`). Ubuntu, zsh and ADAM's
+HDF5, numpy and h5py are never installed by it. Then `scripts/wsl-versions.sh --write`. A new vendor is a directory
 with its Dockerfile, a version rule in `scripts/build.sh`, and an entry in the workflow's matrix and `paths` filter.

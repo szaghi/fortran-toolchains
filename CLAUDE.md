@@ -26,6 +26,8 @@ scripts/build.sh gnu full --tag                    # the tag; --build-args: the 
 scripts/wsl-versions.sh
 # what is newer upstream than WSL (WSL from `wsl-versions.sh --print`; --json, --strict exits 1 when anything is newer)
 scripts/upstream-versions.py
+# install on WSL: the plan only, then --yes runs it (sudo for apt/.deb; GCC/Open MPI built with nice, half the cores)
+scripts/upstream-versions.py --install all          # or NAME[=VERSION]...; then scripts/wsl-versions.sh --write
 
 # rerun the checks in a built image (the same commands the Dockerfile runs)
 docker run --rm ghcr.io/szaghi/fortran-toolchains:gnu-16.2 bash -c 'cd /tmp \
