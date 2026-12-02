@@ -7,7 +7,9 @@
 # 1. the installer runs with --build BUILD --prefix PREFIX, FoBiS taken off PATH: the installer must bootstrap it when
 #    BUILD (or the project's [installer] rules) needs it, as on a user's machine;
 # 2. every pkg-config file it wrote resolves (pkg-config --cflags --libs) to at least one -l library and one -I
-#    directory, each -L directory holds each -l library, each -I directory holds module files;
+#    directory, each library the project installed is in one of its -L directories, each -I directory under the prefix
+#    holds module files; the other libraries and directories are the project's declared needs (FoBiS [installer]
+#    link and requires: the C++ runtime, HDF5, ...), not checked here;
 # 3. --uninstall leaves no file in PREFIX but the installer's FoBiS venv.
 set -uo pipefail
 
@@ -32,7 +34,7 @@ pcs=$(find "$pcdir" -maxdepth 1 -name '*.pc' 2> /dev/null | sort)
 [ -n "$pcs" ] || { echo "::error::--build $build wrote no pkg-config file in $pcdir"; exit 1; }
 for pc in $pcs; do
   pkg=$(basename "$pc" .pc)
-  flags=$(PKG_CONFIG_PATH=$pcdir pkg-config --cflags --libs "$pkg") || { echo "::error::pkg-config $pkg fails"; fails=1; continue; }
+  flags=$(PKG_CONFIG_PATH=$pcdir${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH} pkg-config --cflags --libs "$pkg") || { echo "::error::pkg-config $pkg fails"; fails=1; continue; }
   echo "$pkg: $flags"
   libdirs=''; libs=''; incdirs=''
   for f in $flags; do
@@ -46,11 +48,23 @@ for pc in $pcs; do
   [ -n "$incdirs" ] || { echo "::error::$pkg: Cflags names no -I directory (the build installed no module)"; fails=1; }
   for l in $libs; do
     found=0; for d in $libdirs; do ls "$d/lib$l".* > /dev/null 2>&1 && found=1; done
-    [ "$found" = 1 ] || { echo "::error::$pkg: -l$l in none of$libdirs"; fails=1; }
+    [ "$found" = 1 ] && continue
+    # not in its -L directories: an error when the project installed it (somewhere else), else a declared need
+    if find "$prefix" -path "$prefix/share/*/venv" -prune -o -name "lib$l.*" -print 2> /dev/null | grep -q .; then
+      echo "::error::$pkg: -l$l in none of$libdirs"; fails=1
+    else
+      echo "$pkg: -l$l is not the project's (a library it needs)"
+    fi
   done
+  modules=0
   for d in $incdirs; do
-    ls "$d"/*.mod > /dev/null 2>&1 || { echo "::error::$pkg: -I$d holds no module file"; fails=1; }
+    case $d in
+      "$prefix"/*)
+        if ls "$d"/*.mod > /dev/null 2>&1; then modules=1; else echo "::error::$pkg: -I$d holds no module file"; fails=1; fi ;;
+      *) echo "$pkg: -I$d is not the project's (a package it requires)" ;;
+    esac
   done
+  [ "$modules" = 1 ] || [ -z "$incdirs" ] || { echo "::error::$pkg: no -I directory of the prefix holds module files"; fails=1; }
 done
 
 echo "== install.sh --uninstall --prefix $prefix"

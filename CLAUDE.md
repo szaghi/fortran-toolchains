@@ -205,6 +205,9 @@ Environment that consumers rely on: `PATH` (venv, `/opt/tools/bin`, `/opt/cmake/
   v2.0.2 install still takes them). Remove the old path once no caller's latest release ships the old script (#3 step 6).
   `release.yml` bundles the fobos dependencies (`bundle-dependencies: true`): a project's CMake/make build must read them
   from its `deps_dir` (as FiNeR's `add_subdirectory(src/third_party/...)`).
+  `install-check.sh` checks the libraries and module directories the PROJECT installed (in the prefix): a `-l` or `-I`
+  outside it is a need the project declares (FoBiS `[installer] link`/`requires`: `-lstdc++`, HDF5) and is only
+  listed; `PKG_CONFIG_PATH` is extended, not replaced, so a required package's `.pc` is found.
 - **Never edit a script while a background job runs it**: bash reads scripts incrementally, and the running process
   resumes at its old byte offset in the new file (a `syntax error near unexpected token` that is not in the file).
 - **Tags are mutable.** All consumers track the floating `:gnu-16.2`, so a push reaches every project's next CI run.
