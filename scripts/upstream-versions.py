@@ -488,12 +488,20 @@ def _nvhpc(version: str) -> list[tuple[str, str]]:
     ]
 
 
-def _intel(package: str, version: str) -> list[tuple[str, str]]:
+def _intel(packages: tuple[str, ...], version: str) -> list[tuple[str, str]]:
+    """Intel's apt packages of the version's series, each at that exact version: the compiler's Fortran and C/C++ parts
+    (ifx and icx) move together, as the runtime and the development files of Intel MPI."""
     series = ".".join(version.split(".")[:2])
+    names = [f"{package}-{series}" for package in packages]
+    # the exact package version (2026.2.1-990) of each: apt picks it among the repository's builds of that version
+    exact = " ".join(
+        f"\"{name}=$(apt-cache madison {name} | awk '{{print $3}}' | grep -E '^{re.escape(version)}-' | head -1)\""
+        for name in names
+    )
     return [
         (
-            f"apt (Intel): {package}-{series} {version}",
-            f"sudo apt-get update -q && sudo apt-get install -y {package}-{series}",
+            f"apt (Intel): {', '.join(names)} at {version}",
+            f"sudo apt-get update -q && sudo apt-get install -y {exact}",
         )
     ]
 
@@ -533,8 +541,10 @@ RECIPES = {
     "FISH": lambda v: _apt_upgrade("fish"),
     "PWSH": lambda v: _apt_upgrade("powershell"),
     "NODE": _node,
-    "IFX": lambda v: _intel("intel-oneapi-compiler-fortran", v),
-    "INTEL_MPI": lambda v: _intel("intel-oneapi-mpi-devel", v),
+    "IFX": lambda v: _intel(
+        ("intel-oneapi-compiler-fortran", "intel-oneapi-compiler-dpcpp-cpp"), v
+    ),
+    "INTEL_MPI": lambda v: _intel(("intel-oneapi-mpi", "intel-oneapi-mpi-devel"), v),
     "NVHPC": _nvhpc,
     "GCC": _gcc,
     "OPENMPI": _openmpi,
