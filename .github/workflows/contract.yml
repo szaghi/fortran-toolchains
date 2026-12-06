@@ -46,12 +46,19 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v7
 
-    - name: The published images (one per vendor directory, full flavour)
+    - name: The published images (one per vendor directory, the image its linux id resolves to)
       id: images
       env:
         REGISTRY: ghcr.io/${{ github.repository }}
+      # scripts/plan.sh gives each vendor's image: full, or lite for a vendor without full (lfortran), checked without
+      # --mpi (no MPIFC, MPIRUN, HDF5_ROOT there)
       run: |
-        images=$(for d in */Dockerfile; do scripts/build.sh "${d%/Dockerfile}" full --tag; done | jq -Rnc '[inputs]')
+        images=$(for d in */Dockerfile; do
+          vendor=${d%/Dockerfile}
+          image=$(scripts/plan.sh "linux-$vendor" | sed -n 's/^linux=//p' | jq -r '.[0].image')
+          if grep -qE '^FROM .* AS full$' "$d"; then mpi=--mpi; else mpi=; fi
+          jq -nc --arg image "$image" --arg mpi "$mpi" '{image: $image, mpi: $mpi}'
+        done | jq -sc .)
         echo "images=$images" >> "$GITHUB_OUTPUT"
         echo "$images"
 
@@ -59,21 +66,21 @@ jobs:
   # previous commit's, checked with this commit's scripts (a change of an image and of its check failed here every
   # time, and passed after Build: 20cc7fe, a40626f, 975f665); a push that changes an image triggers Build, hence this
   image:
-    name: ${{ matrix.image }}
+    name: ${{ matrix.target.image }}
     needs: plan
     if: github.event_name != 'push'
     runs-on: ubuntu-24.04
-    container: ${{ matrix.image }}
+    container: ${{ matrix.target.image }}
     strategy:
       fail-fast: false
       matrix:
-        image: ${{ fromJSON(needs.plan.outputs.images) }}
+        target: ${{ fromJSON(needs.plan.outputs.images) }}
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7
 
     - name: Contract
-      run: common/check-contract.sh --mpi
+      run: common/check-contract.sh ${{ matrix.target.mpi }}
 
   macos:
     needs: plan

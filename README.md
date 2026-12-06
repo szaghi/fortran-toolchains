@@ -172,9 +172,10 @@ Every workflow but `install.yml` takes `working-directory` (the project inside t
 `release.yml` `apt-packages`. A nightly run is a
 caller's `schedule` on any of them.
 
-**Toolchain ids carry no version** (`linux-gnu`, `linux-nvhpc`, `linux-oneapi`, `linux-amd`, `macos-gnu`, `windows-gnu`): the
-workflows resolve them to the current images (`scripts/plan.sh`, from `versions.env`), so a version bump reaches every
-project without touching its workflows.
+**Toolchain ids carry no version** (`linux-gnu`, `linux-nvhpc`, `linux-oneapi`, `linux-amd`, `linux-lfortran`, `macos-gnu`,
+`windows-gnu`): the workflows resolve them to the current images (`scripts/plan.sh`, from `versions.env`), so a version
+bump reaches every project without touching its workflows. A Linux id resolves to the `full` image, or to `lite` for a
+vendor without one (`linux-lfortran`: no MPI, no HDF5; with `display: true` its plan fails, there is no `-gui`).
 
 **Versions**: the workflows use this repository's actions and scripts from a checkout at their input `toolchains-ref`,
 default `v1`, the major tag the callers pin; `scripts/release.sh X.Y.Z` tags a release and moves `v1` once Build,
