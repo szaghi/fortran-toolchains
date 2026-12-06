@@ -1,0 +1,28 @@
+name: CI
+
+# The project's CI: tests with coverage, the project script on every toolchain, the committed outputs checked, fpm.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:                       # chapter 3: the tests with coverage, the coverage-docs artifact for the docs
+    uses: szaghi/fortran-toolchains/.github/workflows/test.yml@v1
+
+  docs-examples:              # chapter 3: the outputs the docs show must match their sources
+    uses: szaghi/fortran-toolchains/.github/workflows/generated.yml@v1
+    with:
+      command: bash scripts/docs_examples.sh
+      paths: docs/examples
+
+  matrix:                     # chapter 4: scripts/ci/matrix.sh on every toolchain
+    uses: szaghi/fortran-toolchains/.github/workflows/matrix.yml@v1
+    with:
+      toolchains: linux-gnu linux-nvhpc linux-oneapi linux-amd linux-lfortran macos-gnu windows-gnu
+
+  fpm:                        # chapter 4: fpm test and the release build
+    uses: szaghi/fortran-toolchains/.github/workflows/fpm.yml@v1

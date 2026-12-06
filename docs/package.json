@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "docs:ref": "node scripts/reference.mjs",
+    "docs:ref": "node scripts/reference.mjs && node scripts/reference.mjs --callers tutorial/workflows",
     "predocs:dev": "npm run docs:ref",
     "predocs:build": "npm run docs:ref",
     "docs:dev": "vitepress dev",

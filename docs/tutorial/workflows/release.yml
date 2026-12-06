@@ -1,0 +1,19 @@
+name: Release
+
+# Chapter 6: a pushed tag vX.Y.Z becomes a GitHub release, then the release is installed on a fresh runner.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: szaghi/fortran-toolchains/.github/workflows/release.yml@v1
+
+  install:
+    needs: release
+    uses: szaghi/fortran-toolchains/.github/workflows/install.yml@v1
+    with:
+      tag: ${{ github.ref_name }}

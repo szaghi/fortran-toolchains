@@ -1,0 +1,12 @@
+$ fobis build --mode tests-gnu && bash scripts/run_tests.sh && cat exe/fixture_test_sum.log
+
+Compiling src/lib/fixture.F90 [1/2]
+Compiling src/tests/fixture_test_sum.f90 [2/2]
+Building src/tests/fixture_test_sum.f90
+Nothing to compile, all objects are up-to-date
+Linking exe/fixture_test_sum
+Target src/tests/fixture_test_sum.f90 has been successfully built
+  PASS  fixture_test_sum
+1/1 passed
+built by: GCC version 16.2.0
+Are all tests passed? T

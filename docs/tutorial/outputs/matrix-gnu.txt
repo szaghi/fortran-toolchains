@@ -1,0 +1,14 @@
+$ bash scripts/ci/matrix.sh
+toolchain: linux-gnu-16.2 (linux, gnu), FC=gfortran
+
+Compiling src/lib/fixture.F90 [1/2]
+Compiling src/tests/fixture_test_sum.f90 [2/2]
+Building src/tests/fixture_test_sum.f90
+Nothing to compile, all objects are up-to-date
+Linking exe/fixture_test_sum
+Target src/tests/fixture_test_sum.f90 has been successfully built
+  PASS  fixture_test_sum
+1/1 passed
+ + mkdir -p build/dependencies
+[100%] Project compiled successfully.
+fpm test: passed

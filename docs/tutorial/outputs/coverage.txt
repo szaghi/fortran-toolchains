@@ -1,0 +1,2 @@
+$ FoBiS.py rule --ex makecoverage-analysis > /dev/null && cat docs/public/coverage.json
+{"pct":"100.0"}

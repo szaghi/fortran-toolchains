@@ -1,0 +1,6 @@
+$ python3 scripts/release-notes.py v1.2.3 CHANGELOG.md
+## [1.2.3] - 2026-11-13
+
+### Features
+
+- The release notes of the fixture's v1.2.3 (Selftest's release job, dry-run).

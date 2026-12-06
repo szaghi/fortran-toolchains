@@ -1,0 +1,32 @@
+$ bash scripts/ci/matrix.sh
+toolchain: linux-lfortran-0.69 (linux, lfortran), FC=lfortran
+
+Compiling src/lib/fixture.F90 [1/2]
+style suggestion: Use 'end do' instead of 'enddo'
+  --> src/lib/fixture.F90:18:3
+   |
+18 |   enddo
+   |   ^^^^^ help: write this as 'end do'
+
+
+Note: Please report unclear, confusing or incorrect messages as bugs at
+https://github.com/lfortran/lfortran/issues.
+Compiling src/tests/fixture_test_sum.f90 [2/2]
+style suggestion: Use 'end do' instead of 'enddo'
+  --> src/tests/fixture_test_sum.f90:12:1
+   |
+12 | enddo
+   | ^^^^^ help: write this as 'end do'
+
+
+Note: Please report unclear, confusing or incorrect messages as bugs at
+https://github.com/lfortran/lfortran/issues.
+Building src/tests/fixture_test_sum.f90
+Nothing to compile, all objects are up-to-date
+Linking exe/fixture_test_sum
+Target src/tests/fixture_test_sum.f90 has been successfully built
+  PASS  fixture_test_sum
+1/1 passed
+ + mkdir -p build/dependencies
+[100%] Project compiled successfully.
+fpm test: passed

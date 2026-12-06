@@ -1,0 +1,23 @@
+name: Docs
+
+# Chapter 5: after a successful CI run on the default branch, the site built with CI's coverage and deployed to Pages.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+
+# all four, even when nothing deploys: GitHub checks what the called workflow's jobs request at startup
+permissions:
+  contents: read
+  actions: read             # the coverage-docs artifact of the CI run
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  docs:
+    uses: szaghi/fortran-toolchains/.github/workflows/docs.yml@v1

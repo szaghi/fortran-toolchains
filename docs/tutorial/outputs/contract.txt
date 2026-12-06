@@ -1,0 +1,10 @@
+$ env | grep -E '^(FC|CC|CXX|MPIFC|MPIRUN|HDF5_ROOT|TOOLCHAIN[A-Z_]*)=' | sort
+CC=gcc
+CXX=g++
+FC=gfortran
+HDF5_ROOT=/opt/hdf5
+MPIFC=mpifort
+MPIRUN=mpirun
+TOOLCHAIN=linux-gnu-16.2
+TOOLCHAIN_FAMILY=gnu
+TOOLCHAIN_OS=linux

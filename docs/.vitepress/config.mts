@@ -59,6 +59,13 @@ export default withMermaid({
           text: 'Tutorial',
           items: [
             { text: 'Overview', link: '/tutorial/' },
+            { text: '1. The image is the environment', link: '/tutorial/01-image' },
+            { text: '2. A FoBiS project in the image', link: '/tutorial/02-project' },
+            { text: '3. Tests in CI', link: '/tutorial/03-ci-tests' },
+            { text: '4. Every compiler', link: '/tutorial/04-compilers' },
+            { text: '5. Docs and the coverage badge', link: '/tutorial/05-docs' },
+            { text: '6. Release and install', link: '/tutorial/06-release' },
+            { text: '7. When CI fails', link: '/tutorial/07-failures' },
           ],
         },
       ],

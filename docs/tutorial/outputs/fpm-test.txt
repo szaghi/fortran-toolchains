@@ -1,0 +1,4 @@
+$ fpm test --compiler "$FC" --c-compiler "$CC"
+ + mkdir -p build/dependencies
+[100%] Project compiled successfully.
+fpm test: passed
