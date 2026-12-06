@@ -1,0 +1,81 @@
+/* fortran-toolchains · Sumi family identity · Dōgubako 道具箱 in Kakishibu 柿渋
+ *
+ * Washi by day, slate by night. Kakishibu #9f563a is a fill colour on washi (the hammer's head, the seal, the icon
+ * accents: 4.7:1); text, links and buttons on washi use the deeper #8a4a30 (5.3:1 or more, white on it 6.8:1). At night
+ * #e39a6a carries everything (7.7:1 or more) with dark text on the button. docs/brand/dogubako.py writes the assets
+ * in docs/public and prints these ratios.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@800&display=swap');
+
+:root {
+  --ft-display: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+
+  --vp-c-bg: #f3ede1;
+  --vp-c-bg-alt: #ebe3d3;
+  --vp-c-bg-soft: #f7f2e8;
+  --vp-c-bg-elv: #f7f2e8;
+  --vp-c-divider: #ddd4c3;
+  --vp-c-gutter: #ddd4c3;
+  --vp-c-text-1: #1d1b18;
+  --vp-c-text-2: #5f5a52;
+  --vp-c-text-3: #6f6a62;
+
+  --vp-c-brand-1: #8a4a30;
+  --vp-c-brand-2: #9f563a;
+  --vp-c-brand-3: #8a4a30;
+  --vp-c-brand-soft: rgba(159, 86, 58, 0.12);
+
+  --vp-button-brand-bg: #8a4a30;
+  --vp-button-brand-hover-bg: #733d27;
+  --vp-button-brand-active-bg: #733d27;
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-active-text: #ffffff;
+
+  --vp-home-hero-name-color: var(--vp-c-text-1);
+  --vp-home-hero-image-background-image: none;
+  --vp-home-hero-image-filter: none;
+}
+
+.dark {
+  --vp-c-bg: #0e1116;
+  --vp-c-bg-alt: #0a0d11;
+  --vp-c-bg-soft: #141820;
+  --vp-c-bg-elv: #141820;
+  --vp-c-divider: #222831;
+  --vp-c-gutter: #0a0d11;
+  --vp-c-text-1: #e8ecf0;
+  --vp-c-text-2: #a9b1bb;
+  --vp-c-text-3: #8b949e;
+
+  --vp-c-brand-1: #e8a57a;
+  --vp-c-brand-2: #e39a6a;
+  --vp-c-brand-3: #e39a6a;
+  --vp-c-brand-soft: rgba(227, 154, 106, 0.14);
+
+  --vp-button-brand-bg: #e39a6a;
+  --vp-button-brand-hover-bg: #e8a57a;
+  --vp-button-brand-active-bg: #e8a57a;
+  --vp-button-brand-text: #14110a;
+  --vp-button-brand-hover-text: #14110a;
+  --vp-button-brand-active-text: #14110a;
+}
+
+/* The name in Shippori Mincho, as on every Sumi site */
+.VPHero .name,
+.VPNavBarTitle .title {
+  font-family: var(--ft-display);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.VPHero .text {
+  color: var(--vp-c-brand-1);
+}
+
+/* Brushed feature icons sit on the paper, not in a tinted box */
+.VPFeature .icon {
+  background-color: transparent;
+  width: 52px;
+  height: 52px;
+}

@@ -7,7 +7,16 @@ export default withMermaid({
   description: 'Fortran toolchain images and reusable GitHub workflows: one compiler, its MPI and HDF5, in CI and locally',
   base: '/fortran-toolchains/',
   cleanUrls: true,
+  // docs/brand is the identity's generator and its notes, not a page
+  srcExclude: ['brand/**'],
   lastUpdated: true,
+  head: [
+    ['link', { rel: 'icon', href: '/fortran-toolchains/favicon.ico', sizes: '32x32' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/fortran-toolchains/favicon.svg' }],
+    ['link', { rel: 'apple-touch-icon', href: '/fortran-toolchains/apple-touch-icon.png' }],
+    ['meta', { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#f3ede1' }],
+    ['meta', { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#0e1116' }],
+  ],
   markdown: {
     languages: ['fortran-free-form', 'fortran-fixed-form'],
     languageAlias: {
@@ -17,6 +26,7 @@ export default withMermaid({
     },
   },
   themeConfig: {
+    logo: { light: '/mark.svg', dark: '/mark-dark.svg', alt: 'fortran-toolchains' },
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Start here', link: '/guide/', activeMatch: '^/guide/' },
