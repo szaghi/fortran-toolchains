@@ -64,6 +64,10 @@ act workflow_dispatch -W .github/workflows/selftest.yml -j matrix -P ubuntu-24.0
 # release the workflows (owner): tag vX.Y.Z, move v1; refuses unless Build, Contract and Selftest are green for HEAD
 scripts/release.sh 1.0.0 [--push]
 
+# the documentation site (VitePress, docs/; #7): build (a dead link fails it), or serve it with live reload
+cd docs && npm ci && npm run docs:build            # docs/.vitepress/dist
+cd docs && npm run docs:dev
+
 # CI status
 gh run list -L 5
 ```

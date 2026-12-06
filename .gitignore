@@ -1,0 +1,4 @@
+# the documentation site's dependencies and build products (docs/package.json)
+docs/node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
