@@ -75,6 +75,13 @@ export default withMermaid({
           text: 'Reference',
           items: [
             { text: 'Overview', link: '/reference/' },
+            { text: 'Images', link: '/reference/images' },
+            { text: 'Toolchain ids and versioning', link: '/reference/toolchains' },
+            { text: 'The environment contract', link: '/reference/contract' },
+            { text: 'Setups', link: '/reference/setups' },
+            { text: 'Reusable workflows', link: '/reference/workflows' },
+            { text: 'Versions', link: '/reference/versions' },
+            { text: 'Scripts', link: '/reference/scripts' },
           ],
         },
         ...referenceGenerated,
