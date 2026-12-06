@@ -5,8 +5,9 @@
 #   - a module written to a directory (-J) and used from there (-I)
 #   - a .F90 preprocessed (--cpp, -D): FoBiS passes --cpp in cflags, LFortran does not preprocess by default
 #   - a bind(C) call into a C function compiled by gcc ($CC)
-#   - an OpenMP loop on 2 threads: LFortran's code calls the GOMP ABI, the program links Ubuntu's libgomp (-lgomp;
-#     lfortran --openmp adds no OpenMP library at link time)
+#   - an OpenMP loop that runs on 2 threads (the team size read inside the loop: 1 when the directives are not compiled):
+#     LFortran's code calls the GOMP ABI, the program links Ubuntu's libgomp (-lgomp; lfortran --openmp adds no OpenMP
+#     library at link time)
 #   - a link against an Ubuntu library (-lz from zlib1g-dev): conda's clang could not (its sysroot)
 set -euo pipefail
 work=$(mktemp -d); cd "$work"
@@ -63,14 +64,16 @@ cat > o.f90 <<'F'
 program o
 use omp_lib
 implicit none
-integer :: i, s
+integer :: i, s, n
 s = 0
-!$omp parallel do reduction(+:s)
+n = 0
+!$omp parallel do reduction(+:s) reduction(max:n)
 do i = 1, 100
   s = s + i
+  n = max(n, omp_get_num_threads())
 end do
 !$omp end parallel do
-print '(i0,1x,i0)', s, omp_get_max_threads()
+print '(i0,1x,i0)', s, n
 end program o
 F
 printf 'program z\nprint "(a)", "linked"\nend program z\n' > z.f90
