@@ -6,9 +6,9 @@
 #   scripts/release.sh X.Y.Z --push     check, tag, push both tags
 #   scripts/release.sh X.Y.Z --no-ci    skip the CI check (tests of this script only)
 #
-# Refuses unless HEAD is main, up to date with origin/main, the tree clean, the version new, and Build, Contract and
-# Selftest green for HEAD (each one's newest run since its paths last changed): a moved major tag reaches every
-# project's next run.
+# Refuses unless HEAD is main, up to date with origin/main, the tree clean, the version new, and Build, Contract,
+# Selftest and Site green for HEAD (each one's newest run since its paths last changed): a moved major tag reaches
+# every project's next run, and Site runs docs.yml's deploy path.
 set -euo pipefail
 
 usage() { sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 2; }
@@ -31,7 +31,7 @@ if [ "$ci" = 1 ]; then
   # each workflow runs on a push only when its paths change, and on the push's head commit only: the evidence is its
   # newest run on a commit from the newest one touching its paths up to HEAD (a push of docs alone runs no Build, and
   # the images it built before still stand)
-  for wf in build.yml contract.yml selftest.yml; do
+  for wf in build.yml contract.yml selftest.yml site.yml; do
     mapfile -t paths < <(python3 -c 'import sys, yaml
 on = yaml.safe_load(open(sys.argv[1]))[True]
 print("\n".join(":(glob)" + p for p in on["push"]["paths"]))' ".github/workflows/$wf")

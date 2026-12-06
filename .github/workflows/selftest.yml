@@ -84,8 +84,8 @@ jobs:
         [ "$PCT" = 100.0 ]
         tar -tzf coverage-docs.tgz | tee /dev/stderr | grep -qx 'docs/public/coverage.json'
 
-  # the site of the fixture, deployed to this repository's Pages from main: the coverage from test's coverage-docs
-  # artifact (this run's)
+  # the site of the fixture, built and checked, not deployed (this repository's Pages hold the toolchains' own site:
+  # the Site workflow runs docs.yml's deploy path): the coverage from test's coverage-docs artifact (this run's)
   docs:
     needs: test
     permissions:
@@ -95,6 +95,7 @@ jobs:
       id-token: write
     uses: ./.github/workflows/docs.yml
     with:
+      deploy: false
       working-directory: tests/fixture
       toolchains-ref: ''
 
@@ -118,27 +119,18 @@ jobs:
     needs: [docs, docs-run]
     runs-on: ubuntu-24.04
     steps:
-    - name: The coverage sources, the deployment
+    - name: The coverage sources, no deployment
       env:
         SOURCE: ${{ needs.docs.outputs.coverage-source }}
         PCT: ${{ needs.docs.outputs.coverage }}
         DEPLOYED: ${{ needs.docs.outputs.deployed }}
-        URL: ${{ needs.docs.outputs.page-url }}
         RUN_SOURCE: ${{ needs.docs-run.outputs.coverage-source }}
         RUN_PCT: ${{ needs.docs-run.outputs.coverage }}
         RUN_DEPLOYED: ${{ needs.docs-run.outputs.deployed }}
-        MAIN: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
       run: |
-        echo "docs: $PCT% from the $SOURCE, deployed $DEPLOYED ($URL); docs-run: $RUN_PCT% from the $RUN_SOURCE"
-        [ "$SOURCE" = artifact ] && [ "$PCT" = 100.0 ]
+        echo "docs: $PCT% from the $SOURCE, deployed $DEPLOYED; docs-run: $RUN_PCT% from the $RUN_SOURCE"
+        [ "$SOURCE" = artifact ] && [ "$PCT" = 100.0 ] && [ "$DEPLOYED" = false ]
         [ "$RUN_SOURCE" = run ] && [ "$RUN_PCT" = 100.0 ] && [ "$RUN_DEPLOYED" = false ]
-        if [ "$MAIN" = true ]; then
-          [ "$DEPLOYED" = true ] && [ -n "$URL" ]
-          code=$(curl -s -o /dev/null -w '%{http_code}' "${URL%/}/coverage.json")
-          echo "coverage.json: HTTP $code"; [ "$code" = 200 ]
-        else
-          [ "$DEPLOYED" = false ]
-        fi
 
   # the fixture's v1.2.3 release, not published: the tarball, the notes and the installer as the release artifact (the
   # caller grants what publishing needs, as a project's does)

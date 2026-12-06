@@ -1,0 +1,57 @@
+name: Site
+
+# The toolchains' own documentation (docs/, https://szaghi.github.io/fortran-toolchains/, #7): built in the linux-gnu
+# image by this repository's reusable docs workflow at this commit (toolchains-ref: ''), without coverage, and deployed
+# to GitHub Pages from main; a pull request's run builds and checks it. docs.yml's deploy path runs here only (Selftest
+# builds the fixture's site without deploying it), so scripts/release.sh requires Site green as well. The paths are
+# the site's sources and what its reference pages are generated from.
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'ROADMAP.md', '.github/workflows/**', '.github/actions/**', 'versions.env', 'scripts/build.sh',
+            'scripts/plan.sh', 'scripts/wsl-versions.sh']
+  pull_request:
+    paths: ['docs/**', 'ROADMAP.md', '.github/workflows/**', '.github/actions/**', 'versions.env', 'scripts/build.sh',
+            'scripts/plan.sh', 'scripts/wsl-versions.sh']
+  workflow_dispatch:
+
+# all four, even on a pull request: GitHub checks what the called workflow's jobs request at startup
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+# one deployment at a time, none cancelled half-way
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  site:
+    uses: ./.github/workflows/docs.yml
+    with:
+      coverage: none
+      toolchains-ref: ''
+
+  # the deployed site is the one just built: its home page answers with this site's title
+  check:
+    needs: site
+    runs-on: ubuntu-24.04
+    steps:
+    - name: The deployment
+      env:
+        DEPLOYED: ${{ needs.site.outputs.deployed }}
+        URL: ${{ needs.site.outputs.page-url }}
+        COVERAGE: ${{ needs.site.outputs.coverage-source }}
+        MAIN: >-
+          ${{ github.event_name != 'pull_request' &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      run: |
+        echo "deployed $DEPLOYED ($URL), coverage '$COVERAGE'"
+        [ -z "$COVERAGE" ] || { echo "::error::the site has no coverage, got '$COVERAGE'"; exit 1; }
+        if [ "$MAIN" != true ]; then [ "$DEPLOYED" = false ]; exit; fi
+        [ "$DEPLOYED" = true ] && [ -n "$URL" ]
+        page=$(curl -fsS --retry 5 --retry-all-errors --retry-delay 5 "$URL")
+        grep -q '<title>fortran-toolchains' <<< "$page" || { echo "::error::$URL is not the toolchains' site"; exit 1; }
+        echo "$URL: the toolchains' site"

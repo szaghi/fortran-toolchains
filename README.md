@@ -179,7 +179,7 @@ vendor without one (`linux-lfortran`: no MPI, no HDF5; with `display: true` its 
 
 **Versions**: the workflows use this repository's actions and scripts from a checkout at their input `toolchains-ref`,
 default `v1`, the major tag the callers pin; `scripts/release.sh X.Y.Z` tags a release and moves `v1` once Build,
-Contract and Selftest are green on it. The *Selftest* workflow calls every workflow on `tests/fixture` with
+Contract, Selftest and Site are green on it. The *Selftest* workflow calls every workflow on `tests/fixture` with
 `toolchains-ref: ''` (this checkout), on all toolchains: the reusable workflows' gate.
 
 ## Locally

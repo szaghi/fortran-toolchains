@@ -137,7 +137,7 @@ checkout), and `uses:` takes no expressions. Decided in Phase 4: each workflow c
 path. Pinning `@v1` inside the workflows instead would make the self-test run the released actions, not the commit
 under test; with the checkout, Selftest passes `toolchains-ref: ''` (this checkout). `v1` is a moving major tag that
 callers pin (`uses: .../matrix.yml@v1`); `scripts/release.sh X.Y.Z` tags a release and moves `v1` once Build,
-Contract and Selftest are green on it. Images are versioned by their own tags (`gnu-16.2`), resolved at run time.
+Contract, Selftest and Site are green on it. Images are versioned by their own tags (`gnu-16.2`), resolved at run time.
 
 ## Ports
 

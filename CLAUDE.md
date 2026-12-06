@@ -61,7 +61,7 @@ docker run --rm -it -v $PWD:/work -w /work ghcr.io/szaghi/fortran-toolchains:gnu
 # tree (see Gotchas), the Linux jobs only
 act workflow_dispatch -W .github/workflows/selftest.yml -j matrix -P ubuntu-24.04=catthehacker/ubuntu:act-24.04 --pull=false
 
-# release the workflows (owner): tag vX.Y.Z, move v1; refuses unless Build, Contract and Selftest are green for HEAD
+# release the workflows (owner): tag vX.Y.Z, move v1; refuses unless Build, Contract, Selftest and Site are green for HEAD
 scripts/release.sh 1.0.0 [--push]
 
 # the documentation site (VitePress, docs/; #7): build (a dead link fails it), or serve it with live reload
@@ -148,19 +148,23 @@ never in the project's own tree: the container writes as root).
   The default `toolchains-repository` names this repository (a reusable workflow cannot know its own repository).
 - **Selftest** (`.github/workflows/selftest.yml`) calls every reusable workflow on `tests/fixture` (a tiny FoBiS
   project with what each workflow drives) with `toolchains-ref: ''`: the gate of the workflows, on all toolchains. Its
-  `docs` job deploys the fixture's site to this repository's Pages from `main` (https://szaghi.github.io/fortran-toolchains/);
+  `docs` job builds and checks the fixture's site without deploying it (`deploy: false`);
   `release` is a dry run (the fixture's v1.2.3 as an artifact); `install` installs PENF's latest release; `release-deps`
   is the dry-run release of `tests/fixture-deps` (a module using PENF: the dependency bundled) and `installer` installs
   that artifact through its one-line installer with fobis, fpm and cmake (GitHub only: act has no artifact server;
   `tests/install-check.sh` runs the same locally, `tests/release-tarball.sh` the bundling).
+- **Site** (`.github/workflows/site.yml`): the toolchains' own documentation (`docs/`, VitePress, #7) built by the
+  reusable `docs.yml` at this commit (`coverage: none`) and deployed to https://szaghi.github.io/fortran-toolchains/
+  from `main`; its `check` job fetches the deployed home page. The only caller of `docs.yml`'s deploy path, hence in
+  `release.sh`'s gate. `docs/brand/dogubako.py` writes the identity in `docs/public` (seeded: same bytes every run).
 - **docs, release, install** keep the scaffold's split: `docs` runs on the caller's `workflow_run` of CI and takes the
   coverage from test's `coverage-docs` artifact; `install` is a second job of the caller's release workflow (a release
   published with `GITHUB_TOKEN` starts no workflow). A called workflow gets at most the permissions its caller grants
   (`docs`: contents/actions read, pages/id-token write; `release`: contents write), checked before any `if`, so even a
   `deploy: false` or `dry-run` call needs them, else the whole run fails at startup. act and actionlint do not model
   this check.
-- **Release**: `v1` is a moving major tag; `scripts/release.sh X.Y.Z` tags and moves it once Build, Contract and
-  Selftest are green for HEAD: each one's newest run on a commit since its `push.paths` last changed (a push runs a
+- **Release**: `v1` is a moving major tag; `scripts/release.sh X.Y.Z` tags and moves it once Build, Contract,
+  Selftest and Site are green for HEAD: each one's newest run on a commit since its `push.paths` last changed (a push runs a
   path-filtered workflow only when its paths change, and on the push's head commit only). A breaking change of a
   workflow's inputs is a new major (`v2`) and a new default `toolchains-ref`.
 - **CI (`.github/workflows/build.yml`)** builds and pushes one job per (vendor, flavour) on push to `main` (filtered by
