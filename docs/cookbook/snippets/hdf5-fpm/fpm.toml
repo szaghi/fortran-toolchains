@@ -1,0 +1,8 @@
+name = "h5demo"
+
+[build]
+auto-executables = true
+
+# the images' HDF5 (pkg-config, PKG_CONFIG_PATH): parallel, so fpm compiles and links with the MPI wrappers
+[dependencies]
+hdf5 = "*"

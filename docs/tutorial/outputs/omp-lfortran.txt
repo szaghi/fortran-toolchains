@@ -1,0 +1,2 @@
+$ lfortran --openmp omp_sum.f90 -o omp_sum -lgomp && OMP_NUM_THREADS=2 ./omp_sum
+sum 5050 on 2 threads

@@ -32,6 +32,15 @@ add fpm-test gnu full 'fpm test --compiler "$FC" --c-compiler "$CC"'
 add coverage gnu full 'FoBiS.py rule --ex makecoverage-analysis > /dev/null && cat docs/public/coverage.json'
 add matrix-gnu gnu full 'bash scripts/ci/matrix.sh'
 add matrix-lfortran lfortran lite 'bash scripts/ci/matrix.sh'
+add omp-lfortran lfortran lite 'cp /repo/docs/cookbook/snippets/omp_sum.f90 . && lfortran --openmp omp_sum.f90 -o omp_sum -lgomp && OMP_NUM_THREADS=2 ./omp_sum' \
+  'lfortran --openmp omp_sum.f90 -o omp_sum -lgomp && OMP_NUM_THREADS=2 ./omp_sum'
+add hdf5-cmake gnu full 'cp -r /repo/docs/cookbook/snippets/hdf5-cmake h && cd h && cmake -S . -B build -G Ninja > /dev/null && cmake --build build > /dev/null && ./build/h5demo' \
+  'cmake -S . -B build -G Ninja > /dev/null && cmake --build build > /dev/null && ./build/h5demo'
+add hdf5-fpm gnu full 'cp -r /repo/docs/cookbook/snippets/hdf5-fpm f && cd f && fpm run --compiler "$MPIFC" --c-compiler mpicc 2>&1 | tail -1' \
+  'fpm run --compiler "$MPIFC" --c-compiler mpicc 2>&1 | tail -1'
+add hdf5-fobis gnu full 'cp -r /repo/docs/cookbook/snippets/hdf5-fobis h && cd h && fobis build > /dev/null && ./build/h5demo' \
+  'fobis build > /dev/null && ./build/h5demo'
+add pkg-config gnu full 'pkg-config --libs hdf5_fortran'
 add notes gnu full 'python3 /repo/scripts/release-notes.py v1.2.3 CHANGELOG.md' 'python3 scripts/release-notes.py v1.2.3 CHANGELOG.md'
 
 normalise() {

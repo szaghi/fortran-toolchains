@@ -1,0 +1,16 @@
+[modes]
+modes = gnu-hdf5
+
+# the image's MPI wrapper compiles and links; HDF5 at /opt/hdf5 (HDF5_ROOT in every full image), its static
+# link line (FoBiS does not expand environment variables in a fobos)
+[gnu-hdf5]
+compiler  = gnu
+mpi       = True
+cflags    = -c -O2
+include   = /opt/hdf5/include
+lib_dir   = /opt/hdf5/lib
+ext_libs  = hdf5_fortran hdf5_f90cstub hdf5 z dl m
+src       = src/
+build_dir = build/
+target    = h5demo.f90
+output    = h5demo

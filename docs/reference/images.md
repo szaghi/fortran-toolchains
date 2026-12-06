@@ -68,9 +68,13 @@ A job with `container:` set installs nothing; the image sets:
 - `PATH`: the compilers, the tools, the MPI wrappers (`mpifort`, `mpicc`, `mpirun`; Intel's `mpiifx` too), the HDF5
   tools, and the SDK environment the vendors' own scripts would set (`NVHPC_ROOT`, the CUDA and math libraries;
   `CMPLR_ROOT`, `I_MPI_ROOT`), since no CI step sources them;
-- `HDF5_ROOT=/opt/hdf5` (CMake's `find_package(HDF5)`);
+- `HDF5_ROOT=/opt/hdf5`: HDF5's own CMake package, `find_package(HDF5 CONFIG)`. HDF5 is parallel and static, and its
+  package names MPI, zlib and threads as link dependencies without finding them: find those first. CMake's module mode
+  (`find_package(HDF5)` without `CONFIG`) does not find this build. The recipe:
+  [HDF5 with CMake](/cookbook/#hdf5-with-cmake);
 - `PKG_CONFIG_PATH` with `/opt/hdf5/lib/pkgconfig`: fpm's `hdf5 = "*"` metapackage finds HDF5 there. HDF5 is static
-  only, so its `.pc` files carry the whole link line in `Libs`, also without `--static`;
+  only, so its `.pc` files carry the whole link line in `Libs`, also without `--static`; MPI is not in it, so fpm
+  compiles and links with the MPI wrappers ([HDF5 with fpm](/cookbook/#hdf5-with-fpm));
 - with Open MPI (`gnu`, `amd`, `nvhpc`'s HPC-X): `OMPI_ALLOW_RUN_AS_ROOT=1`, `OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1`
   (containers run as root) and oversubscription by default (`mpirun -np 4` on a 2-core runner); Intel MPI needs neither;
 - git's `safe.directory = *` (system configuration): `actions/checkout` marks the workspace safe only in a temporary

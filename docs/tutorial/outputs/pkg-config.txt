@@ -1,0 +1,2 @@
+$ pkg-config --libs hdf5_fortran
+-L/opt/hdf5/lib -lhdf5_fortran -lhdf5_f90cstub -lhdf5 -lm -ldl -lz 

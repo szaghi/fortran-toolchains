@@ -1,0 +1,2 @@
+$ cmake -S . -B build -G Ninja > /dev/null && cmake --build build > /dev/null && ./build/h5demo
+demo.h5: dataset values of 4 integers
