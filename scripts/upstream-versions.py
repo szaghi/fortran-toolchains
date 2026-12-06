@@ -8,7 +8,8 @@
     scripts/upstream-versions.py --install NAME[=VERSION]... --yes    install it (the newest upstream by default)
     scripts/upstream-versions.py --install all [--yes]                 every component with a newer upstream release
 
-The WSL versions come from ``scripts/wsl-versions.sh --print`` (the probes that check versions.env), so this script
+The CI-only pins with an upstream (`CI_ONLY`: LFortran, conda-forge's newest linux-64 build) are compared from their
+versions.env pins, in rows of their own. The WSL versions come from ``scripts/wsl-versions.sh --print`` (the probes that check versions.env), so this script
 answers the question that comes before ``wsl-versions.sh --write``: is there anything newer to install on WSL? It
 never installs nor writes anything. Run on WSL; it needs the network (``gh`` is used for GitHub when it is logged in,
 else the anonymous API, 60 requests an hour).
@@ -102,6 +103,17 @@ def pypi(package: str) -> tuple[str, str]:
     ], f"pypi.org/project/{package}"
 
 
+def conda_forge(package: str, subdir: str = "linux-64") -> tuple[str, str]:
+    """The newest stable version of a conda-forge package that has a build for subdir."""
+    files = json.loads(
+        fetch(f"https://api.anaconda.org/package/conda-forge/{package}")
+    )["files"]
+    versions = [
+        f["version"] for f in files if f.get("attrs", {}).get("subdir") == subdir
+    ]
+    return newest(versions), f"conda-forge/{package} ({subdir})"
+
+
 def gcc() -> tuple[str, str]:
     listing = fetch("https://ftp.gnu.org/gnu/gcc/").decode("utf-8", "replace")
     return newest(re.findall(r"gcc-(\d+\.\d+\.\d+)/", listing)), "ftp.gnu.org/gnu/gcc"
@@ -191,7 +203,11 @@ SOURCES = {
     "NODE": node,  # called with the installed version: the newest release of its major line
     "NUMPY": lambda: pypi("numpy"),
     "H5PY": lambda: pypi("h5py"),
+    "LFORTRAN": lambda: conda_forge("lfortran"),
 }
+# pinned for CI only (scripts/wsl-versions.sh's ci_only): compared from their versions.env pins, not from WSL. Only those
+# with a readable upstream; the AFAR drop has none
+CI_ONLY = ("LFORTRAN",)
 NOTES = {
     "CUDA": "bundled with NVHPC: follows it",
     "HDF5": "WSL has ADAM's develop build",
@@ -207,6 +223,15 @@ def installed() -> dict[str, str]:
         check=True,
     )
     return dict(line.split("=", 1) for line in run.stdout.splitlines() if "=" in line)
+
+
+def pins() -> dict[str, str]:
+    with open(os.path.join(ROOT, "versions.env"), encoding="utf-8") as stream:
+        return dict(
+            line.strip().split("=", 1)
+            for line in stream
+            if re.match(r"^[A-Z0-9_]+=", line)
+        )
 
 
 def compare(key: str, local: str) -> dict[str, str]:
@@ -268,6 +293,13 @@ def main(argv: list[str] | None = None) -> int:
         return install(args.install, args.yes, local)
     with ThreadPoolExecutor(max_workers=6) as pool:
         rows = list(pool.map(lambda key: compare(key, local[key]), local))
+        pinned = pins()
+        ci_rows = list(pool.map(lambda key: compare(key, pinned.get(key, "")), CI_ONLY))
+    for row in ci_rows:  # the WSL column holds the pin
+        row["note"] = "; ".join(
+            part for part in ("CI-only: the versions.env pin", row["note"]) if part
+        )
+    rows += ci_rows
     if args.json:
         print(json.dumps(rows, indent=2))
     else:

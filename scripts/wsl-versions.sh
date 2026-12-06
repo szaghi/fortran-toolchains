@@ -8,7 +8,8 @@
 #   scripts/wsl-versions.sh --print   the WSL versions as KEY=VALUE lines (empty when not found), read by
 #                                     scripts/upstream-versions.py
 #
-# The CI-only keys (ci_only: the amd image's AFAR drop, not installed on WSL) are listed, never checked nor rewritten.
+# The CI-only keys (ci_only: the amd image's AFAR drop, the lfortran image's LFortran and its micromamba; not installed
+# on WSL) are listed, never checked nor rewritten.
 #
 # Environment: ADAM_DIR (default ~/fortran/adam), whose lib/hdf5/develop/gnu/<GCC> build gives the HDF5 version and
 # whose exe/.regression-venv gives numpy and h5py.
@@ -56,7 +57,7 @@ wsl[H5PY]=$(version_of "$venv_py" -c 'import h5py; print(h5py.__version__)')
 
 keys=$(grep -oE '^[A-Z0-9_]+=' "$pins" | tr -d =)
 # pinned for CI only, the exception to the WSL rule (versions.env says why)
-ci_only=' AFAR AFAR_BUILD AFAR_MD5 '
+ci_only=' AFAR AFAR_BUILD AFAR_MD5 LFORTRAN LFORTRAN_BUILD MICROMAMBA '
 
 if [[ ${1:-} == --print ]]; then
   for k in $keys; do
