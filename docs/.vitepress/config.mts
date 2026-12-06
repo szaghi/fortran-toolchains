@@ -1,4 +1,9 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { withMermaid } from 'vitepress-plugin-mermaid'
+
+// the generated reference groups (docs/scripts/reference.mjs, run by predocs:build and predocs:dev)
+const generated = new URL('../reference/_sidebar.json', import.meta.url)
+const referenceGenerated = existsSync(generated) ? JSON.parse(readFileSync(generated, 'utf8')) : []
 
 const repo = 'https://github.com/szaghi/fortran-toolchains'
 
@@ -72,6 +77,7 @@ export default withMermaid({
             { text: 'Overview', link: '/reference/' },
           ],
         },
+        ...referenceGenerated,
       ],
       '/project/': [
         {
