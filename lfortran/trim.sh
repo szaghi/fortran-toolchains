@@ -30,10 +30,13 @@ find include -mindepth 1 -maxdepth 1 ! -name lfortran -exec rm -rf {} +
 find share -mindepth 1 -maxdepth 1 ! -name lfortran -exec rm -rf {} +
 rm -rf x86_64-conda-linux-gnu libexec sbin ssl etc man conda-meta
 
-# what is left must still load
-if ldd bin/lfortran share/lfortran/lib/liblfortran_runtime.so.0 | grep -q 'not found'; then
-  ldd bin/lfortran share/lfortran/lib/liblfortran_runtime.so.0 | grep 'not found' >&2
+# what is left must still load. Outputs are captured before they are searched: under pipefail, a reader that stops
+# early (grep -q, head) kills the writer with SIGPIPE and fails the pipeline at random (Build, 2026-12-06: 14 of 200
+# runs of `lfortran --version | head -1`), and a missing library would then pass the check below
+libs=$(ldd bin/lfortran share/lfortran/lib/liblfortran_runtime.so.0)
+if grep 'not found' <<< "$libs" >&2; then
   echo "trim.sh: a library lfortran needs is gone" >&2; exit 1
 fi
-bin/lfortran --version | head -1
+version=$(bin/lfortran --version)
+echo "${version%%$'\n'*}"
 echo "lfortran env after the trim: $(du -sh . | cut -f1)"
