@@ -11,7 +11,7 @@ on:
   workflow_call:
     inputs:
       toolchain:
-        description: a Linux toolchain id (linux-gnu, linux-nvhpc, linux-oneapi, linux-amd)
+        description: a Linux toolchain id (linux-gnu, linux-nvhpc, linux-oneapi, linux-amd, linux-lfortran)
         type: string
         default: linux-gnu
       test-command:

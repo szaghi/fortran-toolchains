@@ -1,16 +1,17 @@
 name: Build
 
-# Builds the toolchain images and pushes them to GHCR. One job per (vendor, flavour: gnu, nvhpc, oneapi, amd × lite, full, gui): scripts/build.sh gives the tag
-# (<vendor>-<major.minor> for the full flavour, <vendor>-<major.minor>-<flavour> for the others) and the build
-# arguments (versions.env, the versions installed on the WSL box). Each image is also tagged <tag>-<date> so a project
-# can pin a build. Built when a vendor directory, versions.env, scripts/build.sh or this workflow changes on main, or
-# on demand. Every flavour checks itself at build time (check.f90 on 2 ranks for full): a broken image is never pushed.
+# Builds the toolchain images and pushes them to GHCR. One job per (vendor, flavour: gnu, nvhpc, oneapi, amd × lite,
+# full, gui; lfortran × lite): scripts/build.sh gives the tag (<vendor>-<major.minor> for the full flavour,
+# <vendor>-<major.minor>-<flavour> for the others) and the build arguments (versions.env, the versions installed on the
+# WSL box). Each image is also tagged <tag>-<date> so a project can pin a build. Built when a vendor directory,
+# versions.env, scripts/build.sh or this workflow changes on main, or on demand. Every flavour checks itself at build
+# time (check.f90 on 2 ranks for full): a broken image is never pushed.
 
 on:
   push:
     branches: [main]
-    paths: ['gnu/**', 'nvhpc/**', 'oneapi/**', 'amd/**', 'common/**', 'versions.env', 'scripts/build.sh', '.dockerignore',
-            '.github/workflows/build.yml']
+    paths: ['gnu/**', 'nvhpc/**', 'oneapi/**', 'amd/**', 'lfortran/**', 'common/**', 'versions.env', 'scripts/build.sh',
+            '.dockerignore', '.github/workflows/build.yml']
   workflow_dispatch:
 
 permissions:
@@ -39,8 +40,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        vendor: [gnu, nvhpc, oneapi, amd]
+        vendor: [gnu, nvhpc, oneapi, amd, lfortran]
         flavour: [lite, full, gui]
+        # the stages a Dockerfile does not have: lfortran is lite only until an MPI built by LFortran computes right
+        # (#5 D2; scripts/plan.sh then resolves linux-lfortran to the lite image)
+        exclude:
+        - {vendor: lfortran, flavour: full}
+        - {vendor: lfortran, flavour: gui}
 
     steps:
     - name: Checkout repository

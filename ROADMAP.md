@@ -16,7 +16,8 @@ the reusable workflows that use them. The FoBiS scaffold shrinks to thin per-rep
 4. **Workflows are reusable and project-agnostic** (`workflow_call` here); the scaffold renders only callers with
    per-project inputs.
 5. Out of scope: medooza and the clusters (handled separately), GPU execution. AMD came in with #4: the `amd` image
-   (amdflang from the AFAR drop Thera runs; compile and CPU runs only).
+   (amdflang from the AFAR drop Thera runs; compile and CPU runs only). LFortran came in with #5: the `lfortran` image
+   (conda-forge's LFortran, CI-only, `lite` only until an MPI built by it computes right).
 
 ## Versions
 
@@ -91,13 +92,15 @@ version bump reaches every caller unchanged (rule 3). `TOOLCHAIN` inside the ima
 | `linux-nvhpc` | ubuntu-24.04 | container `nvhpc-26.9` (compile and CPU run only) |
 | `linux-oneapi` | ubuntu-24.04 | container `oneapi-2026.2` |
 | `linux-amd` | ubuntu-24.04 | container `amd-24.4` (amdflang, AFAR 24.4.0; compile and CPU run only) |
+| `linux-lfortran` | ubuntu-24.04 | container `lfortran-0.69-lite` (LFortran 0.69.0, alpha; no MPI, no HDF5, no `display`) |
 | `macos-gnu` | macos-15 (arm64) | `setup-macos` (Homebrew gcc, the WSL major) |
 | `windows-gnu` | windows-latest | `setup-windows` (MSYS2 UCRT64) |
 
 **Environment contract**, exported by every toolchain, container or setup alike:
 `FC CC CXX MPIFC MPIRUN HDF5_ROOT`; `TOOLCHAIN` (the id), `TOOLCHAIN_OS` (`linux|macos|windows`),
-`TOOLCHAIN_FAMILY` (`gnu|nvf|intel|amd`); fobis, fpm, python ≥ 3.11, cmake, ninja, pkg-config on `PATH`. `CC`/`CXX` are the
-platform's natural companions (Apple clang on macOS; gcc/g++ beside nvfortran and ifx, which link libstdc++;
+`TOOLCHAIN_FAMILY` (`gnu|nvf|intel|amd|lfortran`); fobis, fpm, python ≥ 3.11, cmake, ninja, pkg-config on `PATH`. `CC`/`CXX` are the
+platform's natural companions (Apple clang on macOS; gcc/g++ beside nvfortran and ifx, which link libstdc++, and beside
+lfortran, which links through gcc;
 amdclang/amdclang++ beside amdflang, one LLVM toolchain as on Thera).
 
 **Project script**: input `script` (default `scripts/ci/matrix.sh`), run with the contract environment. The same

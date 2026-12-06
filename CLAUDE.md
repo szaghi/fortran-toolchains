@@ -10,7 +10,9 @@ readable by the image's compiler. One Dockerfile per vendor: `gnu/` (gfortran 16
 (nvfortran 26.9, HPC-X, CUDA 13.3), `oneapi/` (ifx 2026.2.0, Intel MPI 2021.19.0), `amd/` (amdflang from the AFAR
 drop 24.4.0, Open MPI 5.0.11; CI-only, not on WSL), each with HDF5 develop `ab5df552` (2.3.0) built by its compiler;
 three flavours, published as `ghcr.io/szaghi/fortran-toolchains:<vendor>-<major.minor>`
-(`full`), `…-lite`, `…-gui`, each also tagged `<tag>-YYYYMMDD`. Where it is going (more vendors, macOS/Windows setups,
+(`full`), `…-lite`, `…-gui`, each also tagged `<tag>-YYYYMMDD`. The exception: `lfortran/` (LFortran 0.69.0 from
+conda-forge, gcc/g++ as C side and linker; CI-only) is `lite` only, `lfortran-0.69-lite`, until an MPI built by LFortran
+computes right (#5). Where it is going (more vendors, macOS/Windows setups,
 reusable workflows, a thin FoBiS scaffold): `ROADMAP.md`, tracked in issue #2.
 
 ## Commands
@@ -91,6 +93,12 @@ never in the project's own tree: the container writes as root).
   SDK environment their `vars.sh`/modulefile would set is written as `ENV` (no CI step sources anything). `nvhpc`'s SDK
   is trimmed in its install layer (15 → 7.6 GB: profilers, examples, NCCL, NVSHMEM, CUDA `compat`, `*_static.a` math
   libraries); its apt package also pulls Ubuntu's gfortran 13 (a dependency), which the image does not use.
+  `lfortran` builds on `ubuntu:$UBUNTU`: micromamba (`MICROMAMBA`, sha256-checked) installs conda-forge's
+  `lfortran=$LFORTRAN=$LFORTRAN_BUILD` into `/opt/lfortran` (the solve kept as `conda-env.txt`), `lfortran/trim.sh`
+  keeps the compiler, its runtime and the env libraries they load (1.4 GB → 187 MB: the package's clang/LLVM 23 and
+  sysroot go). The linker is Ubuntu's gcc (`LFORTRAN_LINKER=gcc`): conda's clang is sealed in its sysroot and links no
+  Ubuntu library. `lfortran/check-lfortran.sh` checks `-J`, `--cpp`, `bind(C)`, OpenMP (`-lgomp`: LFortran calls the
+  GOMP ABI and links no OpenMP library itself) and `-lz` at build time.
 - **Versions are build arguments, from `versions.env` only.** `scripts/build.sh` passes them (locally and in CI); no
   ARG has a default, so a build without them fails instead of using a stale version. The build context is the repository
   root (`.dockerignore` sends only `common/`: the Dockerfiles copy nothing else; `-f <vendor>/Dockerfile`).
@@ -98,6 +106,9 @@ never in the project's own tree: the container writes as root).
   every flavour; `common/check-image.sh`: `check.f90` built by the image's MPI Fortran wrapper (`mpifort`, `mpiifx`)
   and run on 2 ranks (a collective parallel-HDF5 write, the deflate filter) and the LZ4/LZMA link in `full`; Xvfb + `glxinfo` showing llvmpipe in `gui`; `git` on a repo owned by uid 1001. A failing check fails the
   build, so `build-push-action` never pushes a broken image.
+- **A vendor without `full`** (lfortran): `scripts/plan.sh` resolves its id to `lite` (`--display` exits 2: no
+  `gui`), Contract checks it without `--mpi`, `build.yml` excludes its missing stages. Adding `full` later moves every
+  caller with no workflow change; drop the `build.yml` exclusion then.
 - **The environment contract** (`common/check-contract.sh`; table in README): `FC CC CXX TOOLCHAIN TOOLCHAIN_OS
   TOOLCHAIN_FAMILY`, with MPI `MPIFC MPIRUN HDF5_ROOT`, and fobis, fpm, python3 >= 3.11, cmake, ninja, pkg-config, cpp
   on `PATH`. The images set it as `ENV` (`TOOLCHAIN` comes from `scripts/build.sh`, which owns the tag and id format) and

@@ -1,5 +1,5 @@
 [modes]
-modes = tests-gnu tests-nvf tests-intel tests-amd tests-gnu-coverage examples-gnu
+modes = tests-gnu tests-nvf tests-intel tests-amd tests-lfortran tests-gnu-coverage examples-gnu
 
 [common]
 src       = src/lib/ src/tests/
@@ -28,6 +28,12 @@ cflags   = -c -O0 -g -check all
 template = common
 compiler = amd
 cflags   = -c -O0 -g
+
+# LFortran preprocesses a .F90 only with --cpp
+[tests-lfortran]
+template = common
+compiler = lfortran
+cflags   = -c --cpp -g
 
 [tests-gnu-coverage]
 template = common
