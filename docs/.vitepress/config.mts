@@ -42,6 +42,7 @@ export default withMermaid({
         text: 'Project',
         items: [
           { text: 'Roadmap', link: '/project/roadmap' },
+          { text: 'Contributing', link: '/project/contributing' },
         ],
       },
     ],
@@ -99,6 +100,7 @@ export default withMermaid({
           text: 'Project',
           items: [
             { text: 'Roadmap', link: '/project/roadmap' },
+            { text: 'Contributing', link: '/project/contributing' },
           ],
         },
       ],

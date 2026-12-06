@@ -114,7 +114,7 @@ never in the project's own tree: the container writes as root).
 - **A vendor without `full`** (lfortran): `scripts/plan.sh` resolves its id to `lite` (`--display` exits 2: no
   `gui`), Contract checks it without `--mpi`, `build.yml` excludes its missing stages. Adding `full` later moves every
   caller with no workflow change; drop the `build.yml` exclusion then.
-- **The environment contract** (`common/check-contract.sh`; table in README): `FC CC CXX TOOLCHAIN TOOLCHAIN_OS
+- **The environment contract** (`common/check-contract.sh`; table on the site, `docs/reference/contract.md`): `FC CC CXX TOOLCHAIN TOOLCHAIN_OS
   TOOLCHAIN_FAMILY`, with MPI `MPIFC MPIRUN HDF5_ROOT`, and fobis, fpm, python3 >= 3.11, cmake, ninja, pkg-config, cpp
   on `PATH`. The images set it as `ENV` (`TOOLCHAIN` comes from `scripts/build.sh`, which owns the tag and id format) and
   check it at build time; the setup actions export it through `$GITHUB_ENV`/`$GITHUB_PATH` and check it last.
@@ -139,8 +139,8 @@ never in the project's own tree: the container writes as root).
   it) and run by `scripts/wsl-versions.sh --write`. Run it before pushing a pin change. A fixed asset name made every
   job fail on fpm 0.14.0 (2026-12-02: `gcc-14`, not `gcc-12`): `install-tools.sh` and `upstream-versions.py` find
   fpm's asset from the release.
-- **Reusable workflows** (`workflow_call`: `test`, `matrix`, `generated`, `fpm`, `docs`, `release`, `install`; README
-  has the table): a `plan` job
+- **Reusable workflows** (`workflow_call`: `test`, `matrix`, `generated`, `fpm`, `docs`, `release`, `install`; the site's
+  reference has a page per workflow, generated from its file): a `plan` job
   resolves version-less toolchain ids (`linux-gnu`, `macos-gnu`, ...) through `scripts/plan.sh` (images from
   `scripts/build.sh --tag`), then the work runs in the image as a job container, or through a setup action on macOS and
   Windows. They take this repository's scripts and actions from a checkout at `toolchains-ref` (default `v1`) into
@@ -176,10 +176,11 @@ never in the project's own tree: the container writes as root).
 
 ## The consumer contract
 
-The projects do not reference this repo directly. FoBiS scaffold renders their `ci.yml` (test job) and `docs.yml`
-(build job) with `container: <image>` from the `toolchain_image` key in each project's `fobos` `[scaffold]` section
-(see `~/python/FoBiS/docs/cookbook/ecosystem.md`, and `fobis/Fobos.py`). With that key set, the jobs install
-nothing: the image **is** the environment. Anything the scaffold's workflows and scripts call must therefore be in the
+The projects reference this repo through the reusable workflows only: FoBiS scaffold renders their workflows as thin
+callers (`uses: szaghi/fortran-toolchains/.github/workflows/<name>.yml@v1`) from the `[scaffold]` section of each
+project's `fobos`: `toolchain` (a version-less id, default `linux-gnu`; `toolchain_image` is deprecated and `fobis
+scaffold status` flags it), `toolchain_packages`, `matrix*` (see `~/python/FoBiS/docs/cookbook/ecosystem.md`). The jobs
+install nothing: the image **is** the environment. Anything the scaffold's workflows and scripts call must therefore be in the
 image. Both post-release fixes in the git log came from this:
 
 - **GNU awk**: `compute-coverage.sh` uses `match()` with an array argument; Debian ships only mawk.
@@ -192,7 +193,10 @@ workflows (`grep -rl fortran-toolchains ~/fortran/*/.github/workflows`; about 18
 installs what it alone needs through `toolchain_packages`, not through this image.
 
 Environment that consumers rely on: `PATH` (venv, `/opt/tools/bin`, `/opt/cmake/bin`, `/opt/hdf5/bin`,
-`/opt/openmpi/bin`), `HDF5_ROOT=/opt/hdf5` (CMake `find_package(HDF5)`), `PKG_CONFIG_PATH=/opt/hdf5/lib/pkgconfig` (fpm's `hdf5` metapackage; the `.pc` files carry `Libs.private` in `Libs`, completed by `common/hdf5-static-pc.sh`, since fpm calls pkg-config without `--static`; oneapi prepends it to the SDK's), the static link line
+`/opt/openmpi/bin`), `HDF5_ROOT=/opt/hdf5` (HDF5's CMake package: `find_package(HDF5 CONFIG)` after the consumer finds MPI, ZLIB and
+Threads, target `hdf5_fortran-static`; CMake's module-mode `find_package(HDF5)` does NOT find this parallel static
+build, measured 2026-12-06, the site's cookbook), `PKG_CONFIG_PATH=/opt/hdf5/lib/pkgconfig` (fpm's `hdf5`
+metapackage, with the MPI wrappers as fpm's compilers: the `.pc` has no MPI; the `.pc` files carry `Libs.private` in `Libs`, completed by `common/hdf5-static-pc.sh`, since fpm calls pkg-config without `--static`; oneapi prepends it to the SDK's), the static link line
 `hdf5_fortran hdf5_f90cstub hdf5 z dl m`, `OMPI_ALLOW_RUN_AS_ROOT{,_CONFIRM}=1` (containers run as root), and
 `PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe` (`mpirun -np 4` on a 2-core runner).
 
@@ -218,7 +222,8 @@ The procedures, step by step (bump a pin, a CI-only pin, a new vendor, local bui
   (`case $vendor`: the version its tag carries), and an entry in the `matrix.vendor` **and** the `paths` filter of
   `build.yml` (without it a push to the directory does not trigger a build).
 - Any change to `build.yml`, `versions.env`, `common/` or `scripts/build.sh` rebuilds every image in the matrix.
-- Projects move to a new toolchain by changing `toolchain_image` in each `fobos`, then `fobis scaffold sync`.
+- Projects move to a new toolchain by changing `toolchain` in each `fobos` `[scaffold]`, then `fobis scaffold sync`
+  (the ids carry no version: a version bump here needs no sync).
 
 ## Gotchas
 
