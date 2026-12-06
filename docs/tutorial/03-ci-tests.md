@@ -7,14 +7,17 @@ of it; this chapter explains the first two jobs, the next chapter the other two.
 
 ## The `test` job
 
-[`test`](/reference/workflows/test) runs in the `linux-gnu` image. It fetches the project's dependencies when it has a
-fobos `[dependencies]` section, then runs the coverage command, by default the fobos rule `makecoverage-analysis`: the
+[`test`](/reference/workflows/test) runs in the `linux-gnu` image. It fetches the project's dependencies with
+`FoBiS.py fetch` when the checkout has a `.deps_config.ini` (the record of the fobos dependencies the projects commit),
+then runs the coverage command, by default the fobos rule `makecoverage-analysis`: the
 tests built with coverage and run, then the coverage computed.
 
 <<< @/tutorial/outputs/coverage.txt{console}
 
-The job reports the percentage as its output `coverage` and in the run's summary, and packs the coverage outputs under
-`docs/` as the artifact `coverage-docs`: the docs workflow takes the badge from it (chapter 5). The packing fails when
+The job reports the percentage as its output `coverage` and in the run's summary. On a push to the default branch
+(`pack-coverage: default-branch`, the default; `always` and `never` too) it packs the coverage outputs under `docs/` as
+the artifact `coverage-docs`: the docs workflow takes the badge from it (chapter 5), and runs the coverage itself when
+there is none. The packing fails when
 there is nothing to pack, so the docs never publish a stale coverage.
 
 Another toolchain or command is an input:

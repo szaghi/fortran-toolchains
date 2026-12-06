@@ -5,7 +5,7 @@ generated from its file, with every input and output.
 
 | Workflow | What it does |
 |---|---|
-| [`test`](/reference/workflows/test) | `FoBiS.py fetch` when the project has dependencies, the coverage command (the scaffold's `makecoverage-analysis`), the coverage as an output and a job summary, the coverage outputs under `docs/` packed for the docs (`coverage-docs`; an empty list fails) |
+| [`test`](/reference/workflows/test) | `FoBiS.py fetch` when the checkout has a `.deps_config.ini`, the coverage command (the scaffold's `makecoverage-analysis`), the coverage as an output and a job summary, the coverage outputs under `docs/` packed for the docs on a push to the default branch (`coverage-docs`; an empty list fails) |
 | [`matrix`](/reference/workflows/matrix) | a project script on each toolchain: the Linux ones in the images, macOS and Windows through the setup actions; a display for GUI programs (Linux: the `-gui` image under Xvfb; Windows: Mesa llvmpipe) |
 | [`generated`](/reference/workflows/generated) | the project's regeneration command in an image, then any change or new file under the paths fails with the diff (docs examples, doctests) |
 | [`fpm`](/reference/workflows/fpm) | `fpm test`, `fpm build --profile release`, with `FPM_FC`, `FPM_CC`, `FPM_CXX` from the toolchain |

@@ -17,6 +17,9 @@ The notes are the changelog's section of the tag, as git-cliff writes it:
 
 <<< @/tutorial/outputs/notes.txt{console}
 
+`/repo` is a clone of this repository: the script is its `scripts/release-notes.py`, which `release` runs from its own
+checkout.
+
 `dry-run: true` builds the tarball and the notes and uploads them as an artifact instead of publishing: Selftest
 releases the fixture's v1.2.3 so on every run.
 

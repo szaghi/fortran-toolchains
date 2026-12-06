@@ -4,15 +4,15 @@ name: Site
 # image by this repository's reusable docs workflow at this commit (toolchains-ref: ''), without coverage, and deployed
 # to GitHub Pages from main; a pull request's run builds and checks it. docs.yml's deploy path runs here only (Selftest
 # builds the fixture's site without deploying it), so scripts/release.sh requires Site green as well. The paths are
-# the site's sources and what its reference pages are generated from.
+# the site's sources, what its reference pages are generated from, and the fixtures its tutorial includes.
 on:
   push:
     branches: [main]
     paths: ['docs/**', 'ROADMAP.md', '.github/workflows/**', '.github/actions/**', 'versions.env', 'scripts/build.sh',
-            'scripts/plan.sh', 'scripts/wsl-versions.sh']
+            'scripts/plan.sh', 'scripts/wsl-versions.sh', 'tests/fixture/**', 'tests/fixture-deps/**']
   pull_request:
     paths: ['docs/**', 'ROADMAP.md', '.github/workflows/**', '.github/actions/**', 'versions.env', 'scripts/build.sh',
-            'scripts/plan.sh', 'scripts/wsl-versions.sh']
+            'scripts/plan.sh', 'scripts/wsl-versions.sh', 'tests/fixture/**', 'tests/fixture-deps/**']
   workflow_dispatch:
 
 # all four, even on a pull request: GitHub checks what the called workflow's jobs request at startup

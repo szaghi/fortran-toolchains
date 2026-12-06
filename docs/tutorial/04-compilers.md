@@ -31,8 +31,8 @@ and in the lfortran image (`ghcr.io/szaghi/fortran-toolchains:lfortran-…-lite`
 
 <<< @/tutorial/outputs/matrix-lfortran.txt{console}
 
-LFortran adds style suggestions while it compiles. Its mode differs from the gnu one by one flag: LFortran preprocesses a
-`.F90` file only with `--cpp`.
+LFortran adds style suggestions while it compiles. Its mode has flags of its own: LFortran preprocesses a `.F90` file
+only with `--cpp`, and takes none of gfortran's checks (`-fcheck=all -std=f2018`).
 
 ```ini
 # LFortran preprocesses a .F90 only with --cpp
@@ -43,7 +43,8 @@ cflags   = -c --cpp -g
 ```
 
 The script runs the same way on your machine (`bash scripts/ci/matrix.sh` inside any image) and on WSL with the
-workstation's compilers, since it reads only `FC`, `CC`, `TOOLCHAIN` and `TOOLCHAIN_FAMILY`.
+workstation's compilers, given the contract's variables (`FC`, `CC`, `TOOLCHAIN`, `TOOLCHAIN_OS`, `TOOLCHAIN_FAMILY`):
+it reads nothing else.
 
 ## macOS and Windows
 

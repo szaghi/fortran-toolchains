@@ -9,7 +9,9 @@
 #
 # Each output starts with the command as typed in the page ("$ ..."). Temporary paths and timings are normalised, so
 # a rerun on an image of the same pins gives the same bytes; a new pin changes the outputs (a docs change, reviewed).
-# The images are the current tags of scripts/build.sh (pulled when missing). Needs docker.
+# The images are the current tags of scripts/build.sh, pulled before each run (a local image under a moved tag would
+# otherwise pass --check against a build CI no longer runs). No workflow runs this: rerun --check after an image
+# change (docs/cookbook/maintaining.md). Needs docker and the registry.
 # shellcheck disable=SC2016  # the commands expand in the container, not here
 set -euo pipefail
 
@@ -36,12 +38,12 @@ add omp-lfortran lfortran lite 'cp /repo/docs/cookbook/snippets/omp_sum.f90 . &&
   'lfortran --openmp omp_sum.f90 -o omp_sum -lgomp && OMP_NUM_THREADS=2 ./omp_sum'
 add hdf5-cmake gnu full 'cp -r /repo/docs/cookbook/snippets/hdf5-cmake h && cd h && cmake -S . -B build -G Ninja > /dev/null && cmake --build build > /dev/null && ./build/h5demo' \
   'cmake -S . -B build -G Ninja > /dev/null && cmake --build build > /dev/null && ./build/h5demo'
-add hdf5-fpm gnu full 'cp -r /repo/docs/cookbook/snippets/hdf5-fpm f && cd f && fpm run --compiler "$MPIFC" --c-compiler mpicc 2>&1 | tail -1' \
-  'fpm run --compiler "$MPIFC" --c-compiler mpicc 2>&1 | tail -1'
+add hdf5-fpm gnu full 'cp -r /repo/docs/cookbook/snippets/hdf5-fpm f && cd f && fpm run --compiler "$MPIFC" --c-compiler mpicc' \
+  'fpm run --compiler "$MPIFC" --c-compiler mpicc'
 add hdf5-fobis gnu full 'cp -r /repo/docs/cookbook/snippets/hdf5-fobis h && cd h && fobis build > /dev/null && ./build/h5demo' \
   'fobis build > /dev/null && ./build/h5demo'
 add pkg-config gnu full 'pkg-config --libs hdf5_fortran'
-add notes gnu full 'python3 /repo/scripts/release-notes.py v1.2.3 CHANGELOG.md' 'python3 scripts/release-notes.py v1.2.3 CHANGELOG.md'
+add notes gnu full 'python3 /repo/scripts/release-notes.py v1.2.3 CHANGELOG.md'
 
 normalise() {
   # fpm's per-file progress lines come in the order its parallel compilation finishes them: only the last one stays
@@ -57,7 +59,7 @@ run() {
   image=$(img "$vendor" "$flavour")
   {
     printf '$ %s\n' "$shown"
-    docker run --rm -v "$root:/repo:ro" -e HOME=/tmp "$image" \
+    docker run --rm --pull always -q -v "$root:/repo:ro" -e HOME=/tmp "$image" \
       bash -c "cp -r /repo/tests/fixture /w && cd /w && { $cmd ; } 2>&1" | normalise
   }
 }

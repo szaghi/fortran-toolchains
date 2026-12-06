@@ -35,8 +35,9 @@ no HDF5. The job's steps that use the toolchain run with `shell: msys2 {0}`.
 
 gcc, g++ and gfortran at exactly {{ v.GCC }}, built by this repository from the GNU release (its signature and sha256
 checked) and published as a release asset (`setup/linux-bare-gcc.env`, the *GCC* workflow), installed at
-`/opt/gcc/bin/{{ v.GCC }}` as on the development machine; CMake, ninja, fpm and FoBiS at their pins. There is no PPA and
-no fallback: the runner depends on Ubuntu's archive and this repository only.
+`/opt/gcc/bin/{{ v.GCC }}` as on the development machine; CMake, ninja, fpm and FoBiS at their pins, from their
+upstream releases and PyPI as in the images. There is no PPA and no fallback for the compiler: it comes from Ubuntu's
+archive (its run-time libraries) and this repository's release only.
 
 ## Versions on rolling platforms
 

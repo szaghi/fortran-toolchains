@@ -14,7 +14,7 @@ wrote it. Every version below is a pin of `versions.env` ([Pins](/reference/pins
 | Flavour | Tag | Contents |
 |---|---|---|
 | `full` | `<vendor>-<major.minor>` | the compiler, its MPI and HDF5, zlib, LZ4, LZMA, FFTW 3, the tools |
-| `lite` | `…-lite` | the compiler and the tools: no MPI, no HDF5 |
+| `lite` | `…-lite` | the compiler and the tools, no HDF5; no MPI, except the one the vendor's SDK carries (nvhpc's HPC-X, oneapi's Intel MPI) |
 | `gui` | `…-gui` | `full`, the X11 and Wayland development headers (SDL), Xvfb (`xvfb-run`), Mesa llvmpipe (OpenGL without a GPU) |
 
 Each image is also tagged with its build date (`gnu-{{ v.mm.GCC }}-YYYYMMDD`), to pin a build. A second build on the

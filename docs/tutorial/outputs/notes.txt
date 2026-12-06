@@ -1,4 +1,4 @@
-$ python3 scripts/release-notes.py v1.2.3 CHANGELOG.md
+$ python3 /repo/scripts/release-notes.py v1.2.3 CHANGELOG.md
 ## [1.2.3] - 2026-11-13
 
 ### Features

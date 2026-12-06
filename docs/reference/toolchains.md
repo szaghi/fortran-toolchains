@@ -39,7 +39,7 @@ uses: szaghi/fortran-toolchains/.github/workflows/matrix.yml@v1
 A workflow uses this repository's scripts and actions from a checkout at its input `toolchains-ref` (default `v1`, the
 same tag), into `.fortran-toolchains/`, by local path: `uses:` takes no expressions, and pinning `@v1` inside a
 workflow would test the released actions instead of the commit. `toolchains-ref: ''` means the caller's own checkout,
-which only this repository's Selftest uses.
+which only this repository's Selftest and Site use.
 
 `scripts/release.sh X.Y.Z` tags a release and moves `v1` to it, once *Build*, *Contract*, *Selftest* and *Site* are
 green for that commit. A breaking change of a workflow's inputs is a new major (`v2`) and a new default

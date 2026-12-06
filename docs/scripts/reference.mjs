@@ -250,13 +250,19 @@ function tagsPage() {
   const ids = [...vendor.map((v) => `linux-${v}`), 'macos-gnu', 'windows-gnu']
   const idRows = ids.map((id) => {
     const resolve = (args) => {
+      let text
       try {
-        const lines = sh('bash', ['scripts/plan.sh', ...args, id]).split('\n')
-        const linux = JSON.parse(lines.find((l) => l.startsWith('linux=')).slice(6))
-        return linux.length ? '`' + linux[0].image + '`' : 'its setup action'
-      } catch {
-        return 'none (exit 2)'
+        text = sh('bash', ['scripts/plan.sh', ...args, id])
+      } catch (e) {
+        // exit 2 is plan.sh's "no such image" (--display for a vendor without gui); anything else is a broken plan
+        if (e.status === 2) return 'none (exit 2)'
+        errors.push(`scripts/plan.sh ${[...args, id].join(' ')}: exit ${e.status}: ${String(e.stderr).trim()}`)
+        return '?'
       }
+      const line = text.split('\n').find((l) => l.startsWith('linux='))
+      if (!line) { errors.push(`scripts/plan.sh ${[...args, id].join(' ')}: no linux= line`); return '?' }
+      const linux = JSON.parse(line.slice(6))
+      return linux.length ? '`' + linux[0].image + '`' : 'its setup action'
     }
     return ['`' + id + '`', resolve([]), id.startsWith('linux-') ? resolve(['--display']) : '']
   })

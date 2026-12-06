@@ -1,2 +1,4 @@
-$ fpm run --compiler "$MPIFC" --c-compiler mpicc 2>&1 | tail -1
+$ fpm run --compiler "$MPIFC" --c-compiler mpicc
+ + mkdir -p build/dependencies
+[100%] Project compiled successfully.
 demo.h5: dataset values of 4 integers

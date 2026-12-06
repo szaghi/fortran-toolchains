@@ -6,7 +6,7 @@ reusable workflow on: what the tutorial shows is what CI runs, file for file.
 
 Every file shown is included from the repository, and every output shown is the real output of its command, produced
 by [`docs/tutorial/outputs.sh`](https://github.com/szaghi/fortran-toolchains/blob/main/docs/tutorial/outputs.sh) in the
-published images. The workflows a project would write are in
+published images, and checked again by hand (`outputs.sh --check`) after an image changes. The workflows a project would write are in
 [`docs/tutorial/workflows`](https://github.com/szaghi/fortran-toolchains/tree/main/docs/tutorial/workflows), checked
 against the inputs of the workflows they call at every build of this site.
 
