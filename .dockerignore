@@ -1,5 +1,6 @@
-# the build context is the repository root, and the Dockerfiles copy only the shared recipes of common/ and the amd
-# image's own scripts
+# the build context is the repository root, and the Dockerfiles copy only the shared recipes of common/ and the vendor
+# images' own scripts
 *
 !common/
 !amd/*.sh
+!lfortran/*.sh

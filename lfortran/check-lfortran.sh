@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# The lfortran image's own checks, at build time after the trim (a failure fails the build): what the projects' builds
+# ask of LFortran with Ubuntu's gcc as its linker (LFORTRAN_LINKER=gcc, D4 of #5). Each program runs and its output is
+# compared.
+#   - a module written to a directory (-J) and used from there (-I)
+#   - a .F90 preprocessed (--cpp, -D): FoBiS passes --cpp in cflags, LFortran does not preprocess by default
+#   - a bind(C) call into a C function compiled by gcc ($CC)
+#   - an OpenMP loop on 2 threads: LFortran's code calls the GOMP ABI, the program links Ubuntu's libgomp (-lgomp;
+#     lfortran --openmp adds no OpenMP library at link time)
+#   - a link against an Ubuntu library (-lz from zlib1g-dev): conda's clang could not (its sysroot)
+set -euo pipefail
+work=$(mktemp -d); cd "$work"
+trap 'rm -rf "$work"' EXIT
+fail=0
+check() { # check <what> <expected output> <command...>: run, compare
+  local what=$1 want=$2 got; shift 2
+  if got=$("$@" 2>&1) && [ "$(printf '%s' "$got" | tr -s ' ' | sed 's/^ //')" = "$want" ]; then
+    printf 'ok    %s\n' "$what"
+  else
+    printf 'FAIL  %s: wanted "%s", got:\n%s\n' "$what" "$want" "$got"; fail=1
+  fi
+}
+
+mkdir mods
+cat > m.f90 <<'F'
+module m
+implicit none
+contains
+  pure integer function twice(i)
+    integer, intent(in) :: i
+    twice = 2*i
+  end function twice
+end module m
+F
+cat > p.F90 <<'F'
+program p
+use m, only: twice
+implicit none
+#ifdef CHECK_CPP
+print '(i0)', twice(21)
+#else
+print '(a)', 'not preprocessed'
+#endif
+end program p
+F
+cat > c.c <<'F'
+int c_add(int a, int b) { return a + b; }
+F
+cat > b.f90 <<'F'
+program b
+use iso_c_binding, only: c_int
+implicit none
+interface
+  integer(c_int) function c_add(a, b) bind(c)
+    import :: c_int
+    integer(c_int), value :: a, b
+  end function c_add
+end interface
+print '(i0)', c_add(40_c_int, 2_c_int)
+end program b
+F
+cat > o.f90 <<'F'
+program o
+use omp_lib
+implicit none
+integer :: i, s
+s = 0
+!$omp parallel do reduction(+:s)
+do i = 1, 100
+  s = s + i
+end do
+!$omp end parallel do
+print '(i0,1x,i0)', s, omp_get_max_threads()
+end program o
+F
+printf 'program z\nprint "(a)", "linked"\nend program z\n' > z.f90
+
+lfortran -c -J mods m.f90 -o m.o && lfortran --cpp -DCHECK_CPP -c -I mods p.F90 -o p.o && lfortran p.o m.o -o p
+check "module via -J/-I, .F90 via --cpp -D" 42 ./p
+"${CC:-gcc}" -c c.c -o c.o && lfortran b.f90 c.o -o b
+check "bind(C) call into gcc's C" 42 ./b
+lfortran --openmp o.f90 -o o -lgomp
+check "OpenMP loop on 2 threads (-lgomp)" "5050 2" env OMP_NUM_THREADS=2 ./o
+lfortran z.f90 -o z -lz
+check "link against an Ubuntu library (-lz)" linked ./z
+exit "$fail"

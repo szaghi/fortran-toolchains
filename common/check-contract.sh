@@ -27,7 +27,7 @@ for v in $required; do
 done
 
 case ${TOOLCHAIN_OS:-} in linux|macos|windows) ;; *) bad "TOOLCHAIN_OS='${TOOLCHAIN_OS:-}' is not linux, macos or windows" ;; esac
-case ${TOOLCHAIN_FAMILY:-} in gnu|nvf|intel|amd) ;; *) bad "TOOLCHAIN_FAMILY='${TOOLCHAIN_FAMILY:-}' is not gnu, nvf, intel or amd" ;; esac
+case ${TOOLCHAIN_FAMILY:-} in gnu|nvf|intel|amd|lfortran) ;; *) bad "TOOLCHAIN_FAMILY='${TOOLCHAIN_FAMILY:-}' is not gnu, nvf, intel, amd or lfortran" ;; esac
 case ${TOOLCHAIN:-} in "${TOOLCHAIN_OS:-}"-*) ;; *) bad "TOOLCHAIN='${TOOLCHAIN:-}' does not start with '${TOOLCHAIN_OS:-}-'" ;; esac
 
 # the compilers: a Fortran and a C program built and run, a C++ one compiled

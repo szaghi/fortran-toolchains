@@ -31,6 +31,7 @@ case $vendor in
   nvhpc)  version=$(value NVHPC) ;;
   oneapi) version=$(value IFX) ;;
   amd)    version=$(value AFAR) ;;
+  lfortran) version=$(value LFORTRAN) ;;
   *)      echo "error: no version rule for vendor '$vendor'" >&2; exit 2 ;;
 esac
 tag="$registry:$vendor-$(cut -d. -f1,2 <<< "$version")"
