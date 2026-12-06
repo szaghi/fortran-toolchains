@@ -1,7 +1,8 @@
 # Cookbook
 
 Short answers to "how do I ...?" for a project that uses the toolchains. Each recipe ends with the page that holds the
-whole story. The outputs shown are real: `docs/tutorial/outputs.sh` produces them in the published images.
+whole story. The outputs shown are real: `docs/tutorial/outputs.sh` produces them in the published images. For
+maintaining the toolchains themselves, see [Maintaining](./maintaining).
 
 ## Pin a job to one build of an image
 

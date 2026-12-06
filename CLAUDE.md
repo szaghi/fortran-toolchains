@@ -198,6 +198,9 @@ Environment that consumers rely on: `PATH` (venv, `/opt/tools/bin`, `/opt/cmake/
 
 ## Adding or changing a toolchain
 
+The procedures, step by step (bump a pin, a CI-only pin, a new vendor, local builds and gates, a release): the site's
+[Maintaining](https://szaghi.github.io/fortran-toolchains/cookbook/maintaining). The rules:
+
 - **Every component tracks the latest version installed on the WSL box** (newest `/opt/gcc/bin/<ver>`,
   `/opt/nvidia/hpc_sdk/Linux_x86_64/<ver>`, `/opt/intel/oneapi/compiler/latest`, the pipx/apt tools, …; Lmod-managed
   stacks, not the apt `/usr/bin/gfortran`). Read versions from the WSL box (`scripts/wsl-versions.sh --write`), never

@@ -73,7 +73,8 @@ export default withMermaid({
         {
           text: 'Cookbook',
           items: [
-            { text: 'Recipes', link: '/cookbook/' },
+            { text: 'Using the toolchains', link: '/cookbook/' },
+            { text: 'Maintaining them', link: '/cookbook/maintaining' },
           ],
         },
       ],
