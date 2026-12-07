@@ -41,9 +41,11 @@ done
 url OPENMPI "https://download.open-mpi.org/release/open-mpi/v${OPENMPI%.*}/openmpi-${OPENMPI}.tar.bz2"
 url HDF5_COMMIT "https://github.com/HDFGroup/hdf5/archive/$HDF5_COMMIT.tar.gz"
 url AFAR "https://repo.radeon.com/rocm/misc/flang/therock-afar-$AFAR-$AFAR_BUILD.tar.bz2"
-url LFORTRAN "https://conda.anaconda.org/conda-forge/linux-64/lfortran-$LFORTRAN-$LFORTRAN_BUILD.conda"
-for asset in micromamba-linux-64 micromamba-linux-64.sha256; do
-  url MICROMAMBA "https://github.com/mamba-org/micromamba-releases/releases/download/$MICROMAMBA/$asset"
+# LFortran's main commit (the image clones it; the archive answers only for a commit of the repository) and the pixi
+# that builds it; LFORTRAN (its git describe) is checked by the build itself, which needs the clone
+url LFORTRAN_COMMIT "https://github.com/lfortran/lfortran/archive/$LFORTRAN_COMMIT.tar.gz"
+for asset in pixi-x86_64-unknown-linux-musl.tar.gz pixi-x86_64-unknown-linux-musl.tar.gz.sha256; do
+  url PIXI "https://github.com/prefix-dev/pixi/releases/download/v$PIXI/$asset"
 done
 url GCC "https://ftpmirror.gnu.org/gcc/gcc-$GCC_SOURCE_VERSION/gcc-$GCC_SOURCE_VERSION.tar.xz"
 url LINUX_BARE "https://github.com/${FORTRAN_TOOLCHAINS_REPOSITORY:-szaghi/fortran-toolchains}/releases/download/$LINUX_BARE_GCC_TAG/$LINUX_BARE_GCC_ASSET"

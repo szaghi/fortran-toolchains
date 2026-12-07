@@ -29,7 +29,7 @@ build at its next CI run.
 | `nvhpc` | nvfortran {{ v.NVHPC }} (NVIDIA HPC SDK) | HPC-X Open MPI, bundled; CUDA {{ v.CUDA }} and the math libraries (cuFFT, cuBLAS, ...) | Ubuntu {{ v.UBUNTU }} |
 | `oneapi` | ifx {{ v.IFX }} | Intel MPI {{ v.INTEL_MPI }} | Ubuntu {{ v.UBUNTU }}, gcc for the C side |
 | `amd` | amdflang from AMD's AFAR drop {{ v.AFAR }}; amdclang and amdclang++ for C and C++ | Open MPI {{ v.OPENMPI }}, built by amdflang | Ubuntu {{ v.UBUNTU }} |
-| `lfortran` | LFortran {{ v.LFORTRAN }} (conda-forge's build), gcc and g++ as the C side and the linker | none: `lite` only | Ubuntu {{ v.UBUNTU }} |
+| `lfortran` | LFortran {{ v.LFORTRAN }} (built from a commit of its main), gcc and g++ as the C side and the linker | none: `lite` only | Ubuntu {{ v.UBUNTU }} |
 
 HDF5 is the same in every `full` image: {{ v.HDF5 }} (develop, commit `{{ v.HDF5_COMMIT.slice(0, 8) }}`), built by the
 image's compiler, parallel, with the Fortran and high-level interfaces, static only, with the deflate filter.

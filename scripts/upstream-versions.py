@@ -8,8 +8,8 @@
     scripts/upstream-versions.py --install NAME[=VERSION]... --yes    install it (the newest upstream by default)
     scripts/upstream-versions.py --install all [--yes]                 every component with a newer upstream release
 
-The CI-only pins with an upstream (`CI_ONLY`: LFortran, conda-forge's newest linux-64 build) are compared from their
-versions.env pins, in rows of their own. The WSL versions come from ``scripts/wsl-versions.sh --print`` (the probes that check versions.env), so this script
+The CI-only pins with an upstream (`CI_ONLY`: LFortran, the `git describe` of its main's head, as its pin) are
+compared from their versions.env pins, in rows of their own. The WSL versions come from ``scripts/wsl-versions.sh --print`` (the probes that check versions.env), so this script
 answers the question that comes before ``wsl-versions.sh --write``: is there anything newer to install on WSL? It
 never installs nor writes anything. Run on WSL; it needs the network (``gh`` is used for GitHub when it is logged in,
 else the anonymous API, 60 requests an hour).
@@ -51,6 +51,8 @@ STABLE = re.compile(r"^v?(\d+(?:\.\d+)+)$")
 
 
 def version_key(text: str) -> tuple[int, ...]:
+    # a git describe (0.69.0-1194-g9b81e3c1f) orders by its tag, then its commits since: not the hash's digits
+    text = re.sub(r"-g[0-9a-f]+(-dirty)?$", "", text)
     return tuple(int(part) for part in re.findall(r"\d+", text))
 
 
@@ -103,15 +105,17 @@ def pypi(package: str) -> tuple[str, str]:
     ], f"pypi.org/project/{package}"
 
 
-def conda_forge(package: str, subdir: str = "linux-64") -> tuple[str, str]:
-    """The newest stable version of a conda-forge package that has a build for subdir."""
-    files = json.loads(
-        fetch(f"https://api.anaconda.org/package/conda-forge/{package}")
-    )["files"]
-    versions = [
-        f["version"] for f in files if f.get("attrs", {}).get("subdir") == subdir
-    ]
-    return newest(versions), f"conda-forge/{package} ({subdir})"
+def git_describe_main(repo: str) -> tuple[str, str]:
+    """`git describe --tags` of a repository's main head (newest stable tag, commits since, 9 hex digits), as a pin of
+    a main commit is written."""
+    tag = github(f"repos/{repo}/releases/latest")["tag_name"]
+    head = github(f"repos/{repo}/commits/main")["sha"]
+    # ahead_by counts every commit; the commits list of the answer stops at 250
+    ahead = github(f"repos/{repo}/compare/{tag}...{head}")["ahead_by"]
+    described = tag.lstrip("v")
+    if ahead:
+        described += f"-{ahead}-g{head[:9]}"
+    return described, f"github.com/{repo} main"
 
 
 def gcc() -> tuple[str, str]:
@@ -203,7 +207,7 @@ SOURCES = {
     "NODE": node,  # called with the installed version: the newest release of its major line
     "NUMPY": lambda: pypi("numpy"),
     "H5PY": lambda: pypi("h5py"),
-    "LFORTRAN": lambda: conda_forge("lfortran"),
+    "LFORTRAN": lambda: git_describe_main("lfortran/lfortran"),
 }
 # pinned for CI only (scripts/wsl-versions.sh's ci_only): compared from their versions.env pins, not from WSL. Only those
 # with a readable upstream; the AFAR drop has none

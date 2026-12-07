@@ -21,7 +21,8 @@ scripts/wsl-versions.sh --write    # rewrite versions.env from WSL, then run scr
 A component that CI needs and WSL does not have is pinned **CI-only**: listed in `ci_only` in
 `scripts/wsl-versions.sh`, never checked against WSL nor rewritten, with a comment in `versions.env` saying why. So
 far: the AFAR drop of the `amd` image (`AFAR`, `AFAR_BUILD`, `AFAR_MD5`), and the LFortran of the `lfortran` image
-(`LFORTRAN`, `LFORTRAN_BUILD`: conda-forge's build; `MICROMAMBA`, which installs it). The [Pins](/reference/pins) page
+(`LFORTRAN`, the `git describe` of `LFORTRAN_COMMIT`, a commit of LFortran's main; `LFORTRAN_LLVM`; `PIXI`, which
+builds it). The [Pins](/reference/pins) page
 marks them. A CI-only component is never installed on WSL to satisfy the rule.
 
 ## Every pin can be fetched
@@ -44,7 +45,7 @@ scripts/upstream-versions.py --strict    # exit 1 when anything is newer
 ```
 
 It reads GNU's release directories, the GitHub releases and tags, NVIDIA's and Intel's apt repositories, PyPI,
-nodejs.org and Ubuntu's LTS list, and compares each CI-only pin with an upstream (LFortran: conda-forge's newest build)
+nodejs.org and Ubuntu's LTS list, and compares each CI-only pin with an upstream (LFortran: the `git describe` of its main's head)
 with it. `--install NAME[=VERSION]...` (or `--install all`) prints how each component would be installed on WSL, where
 it is installed today: pipx, nvm, a release binary in `~/.local/bin`, apt, NVIDIA's `.deb`, or a source build of GCC and
 Open MPI into `/opt` with its Lmod modulefile; `--yes` runs it. Ubuntu, zsh, ADAM's HDF5, numpy and h5py are never

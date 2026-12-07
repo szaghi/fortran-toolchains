@@ -10,8 +10,8 @@ readable by the image's compiler. One Dockerfile per vendor: `gnu/` (gfortran 16
 (nvfortran 26.9, HPC-X, CUDA 13.3), `oneapi/` (ifx 2026.2.0, Intel MPI 2021.19.0), `amd/` (amdflang from the AFAR
 drop 24.4.0, Open MPI 5.0.11; CI-only, not on WSL), each with HDF5 develop `ab5df552` (2.3.0) built by its compiler;
 three flavours, published as `ghcr.io/szaghi/fortran-toolchains:<vendor>-<major.minor>`
-(`full`), `…-lite`, `…-gui`, each also tagged `<tag>-YYYYMMDD`. The exception: `lfortran/` (LFortran 0.69.0 from
-conda-forge, gcc/g++ as C side and linker; CI-only) is `lite` only, `lfortran-0.69-lite`, until an MPI built by LFortran
+(`full`), `…-lite`, `…-gui`, each also tagged `<tag>-YYYYMMDD`. The exception: `lfortran/` (LFortran built from a commit
+of its main, gcc/g++ as C side and linker; CI-only) is `lite` only, `lfortran-0.69-lite`, until an MPI built by LFortran
 computes right (#5). Where it is going (more vendors, macOS/Windows setups,
 reusable workflows, a thin FoBiS scaffold): `ROADMAP.md`, tracked in issue #2.
 
@@ -98,12 +98,15 @@ never in the project's own tree: the container writes as root).
   SDK environment their `vars.sh`/modulefile would set is written as `ENV` (no CI step sources anything). `nvhpc`'s SDK
   is trimmed in its install layer (15 → 7.6 GB: profilers, examples, NCCL, NVSHMEM, CUDA `compat`, `*_static.a` math
   libraries); its apt package also pulls Ubuntu's gfortran 13 (a dependency), which the image does not use.
-  `lfortran` builds on `ubuntu:$UBUNTU`: micromamba (`MICROMAMBA`, sha256-checked) installs conda-forge's
-  `lfortran=$LFORTRAN=$LFORTRAN_BUILD` into `/opt/lfortran` (the solve kept as `conda-env.txt`), `lfortran/trim.sh`
-  keeps the compiler, its runtime and the env libraries they load (1.4 GB → 187 MB: the package's clang/LLVM 23 and
-  sysroot go). The linker is Ubuntu's gcc (`LFORTRAN_LINKER=gcc`): conda's clang is sealed in its sysroot and links no
-  Ubuntu library. `lfortran/check-lfortran.sh` checks `-J`, `--cpp`, `bind(C)`, OpenMP (`-lgomp`: LFortran calls the
-  GOMP ABI and links no OpenMP library itself) and `-lz` at build time.
+  `lfortran` builds on `ubuntu:$UBUNTU`: LFortran's main at `LFORTRAN_COMMIT`, built as upstream's own Dockerfile
+  builds it: pixi (`PIXI`, sha256-checked) solves the commit's `pixi.toml` environment `llvm$LFORTRAN_LLVM`, Release,
+  libstdc++/libgcc static, into `/opt/lfortran` (needs only Ubuntu's C libraries; the solve kept as `pixi-env.txt`).
+  The source is a blobless git clone because the version is `git describe --tags`; `core.abbrev=9` makes it exactly
+  the `LFORTRAN` pin (a mismatch fails the build). One RUN, so the `mode=max` layer cache holds no pixi env. The
+  linker is Ubuntu's gcc (`LFORTRAN_LINKER=gcc`): the build ships no clang. WSL runs `/opt/lfortran` copied out of
+  the image (`~/.local/opt/lfortran/<LFORTRAN>`, Lmod `lfortran/<LFORTRAN>`). `lfortran/check-lfortran.sh` checks `-J`, `--cpp`, `bind(C)`, OpenMP (`-lgomp`: LFortran calls the
+  GOMP ABI and links no OpenMP library itself; also without the optional `end parallel do`, which 0.69.0 broke) and
+  `-lz` at build time.
 - **Versions are build arguments, from `versions.env` only.** `scripts/build.sh` passes them (locally and in CI); no
   ARG has a default, so a build without them fails instead of using a stale version. The build context is the repository
   root (`.dockerignore` sends only `common/`: the Dockerfiles copy nothing else; `-f <vendor>/Dockerfile`).
@@ -213,8 +216,8 @@ The procedures, step by step (bump a pin, a CI-only pin, a new vendor, local bui
   the only intended difference is HDF5's deflate filter. The rule maps what *is* on WSL; it is not tight: a component
   CI needs and WSL does not have is pinned **CI-only** (`ci_only` in `scripts/wsl-versions.sh`, listed, never checked
   nor rewritten; a comment in `versions.env` says why). So far: the `amd` image's AFAR drop (owner, #4 D2) and the
-  `lfortran` image's LFortran (conda-forge's build, and the micromamba that installs it; owner, #5 D3);
-  `upstream-versions.py` compares LFortran's pin with conda-forge. Do not install a CI-only component on WSL to satisfy
+  `lfortran` image's LFortran (a main commit, its LLVM and the pixi that builds it; owner, #5 D3);
+  `upstream-versions.py` compares LFortran's pin with the `git describe` of its main's head. Do not install a CI-only component on WSL to satisfy
   the rule.
 - A new pin: a line in `versions.env`, a probe in `scripts/wsl-versions.sh` and in `common/check-versions.sh`, an `ARG`
   in the stage that uses it, its name in that flavour's `check-versions.sh` call.

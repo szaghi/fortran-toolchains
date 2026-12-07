@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The lfortran image's own checks, at build time after the trim (a failure fails the build): what the projects' builds
+# The lfortran image's own checks, at build time (a failure fails the build): what the projects' builds
 # ask of LFortran with Ubuntu's gcc as its linker (LFORTRAN_LINKER=gcc, D4 of #5). Each program runs and its output is
 # compared.
 #   - a module written to a directory (-J) and used from there (-I)
@@ -7,8 +7,9 @@
 #   - a bind(C) call into a C function compiled by gcc ($CC)
 #   - an OpenMP loop that runs on 2 threads (the team size read inside the loop: 1 when the directives are not compiled):
 #     LFortran's code calls the GOMP ABI, the program links Ubuntu's libgomp (-lgomp; lfortran --openmp adds no OpenMP
-#     library at link time)
-#   - a link against an Ubuntu library (-lz from zlib1g-dev): conda's clang could not (its sysroot)
+#     library at link time); and the same loop without the optional !$omp end parallel do, followed by a statement
+#     (LFortran 0.69.0 dropped the loop and everything after it, printing nothing with exit 0: lfortran#15899)
+#   - a link against an Ubuntu library (-lz from zlib1g-dev)
 set -euo pipefail
 work=$(mktemp -d); cd "$work"
 trap 'rm -rf "$work"' EXIT
@@ -76,6 +77,8 @@ end do
 print '(i0,1x,i0)', s, n
 end program o
 F
+# o.f90 without the end directive (the loop ends the construct), and a statement after it that must run
+sed '/end parallel do/d; s/^end program o$/print "(a)", "after"\nend program o/' o.f90 > oe.f90
 printf 'program z\nprint "(a)", "linked"\nend program z\n' > z.f90
 
 lfortran -c -J mods m.f90 -o m.o && lfortran --cpp -DCHECK_CPP -c -I mods p.F90 -o p.o && lfortran p.o m.o -o p
@@ -84,6 +87,9 @@ check "module via -J/-I, .F90 via --cpp -D" 42 ./p
 check "bind(C) call into gcc's C" 42 ./b
 lfortran --openmp o.f90 -o o -lgomp
 check "OpenMP loop on 2 threads (-lgomp)" "5050 2" env OMP_NUM_THREADS=2 ./o
+lfortran --openmp oe.f90 -o oe -lgomp
+check "OpenMP loop without the optional end directive" "5050 2
+after" env OMP_NUM_THREADS=2 ./oe
 lfortran z.f90 -o z -lz
 check "link against an Ubuntu library (-lz)" linked ./z
 exit "$fail"
