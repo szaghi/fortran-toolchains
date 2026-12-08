@@ -10,9 +10,8 @@ readable by the image's compiler. One Dockerfile per vendor: `gnu/` (gfortran 16
 (nvfortran 26.9, HPC-X, CUDA 13.3), `oneapi/` (ifx 2026.2.0, Intel MPI 2021.19.0), `amd/` (amdflang from the AFAR
 drop 24.4.0, Open MPI 5.0.11; CI-only, not on WSL), each with HDF5 develop `ab5df552` (2.3.0) built by its compiler;
 three flavours, published as `ghcr.io/szaghi/fortran-toolchains:<vendor>-<major.minor>`
-(`full`), `…-lite`, `…-gui`, each also tagged `<tag>-YYYYMMDD`. The exception: `lfortran/` (LFortran built from a commit
-of its main, gcc/g++ as C side and linker; CI-only) is `lite` only, `lfortran-0.69-lite`, until an MPI built by LFortran
-computes right (#5). Where it is going (more vendors, macOS/Windows setups,
+(`full`), `…-lite`, `…-gui`, each also tagged `<tag>-YYYYMMDD`. `lfortran/` (LFortran built from a commit of its main,
+gcc/g++ as C side and linker; CI-only) has Open MPI with `mpif.h` and `use mpi` only, no `mpi_f08` (#5 D7). Where it is going (more vendors, macOS/Windows setups,
 reusable workflows, a thin FoBiS scaffold): `ROADMAP.md`, tracked in issue #2.
 
 ## Commands
@@ -112,11 +111,20 @@ never in the project's own tree: the container writes as root).
   root (`.dockerignore` sends only `common/`: the Dockerfiles copy nothing else; `-f <vendor>/Dockerfile`).
 - **The checks are `RUN`s in the Dockerfile**, not CI steps: `common/check-versions.sh` (every component at its pin) in
   every flavour; `common/check-image.sh`: `check.f90` built by the image's MPI Fortran wrapper (`mpifort`, `mpiifx`)
-  and run on 2 ranks (a collective parallel-HDF5 write, the deflate filter) and the LZ4/LZMA link in `full`; Xvfb + `glxinfo` showing llvmpipe in `gui`; `git` on a repo owned by uid 1001. A failing check fails the
+  and run on 2 ranks (`use mpi`, a collective parallel-HDF5 write read back, the deflate filter), an `mpi_f08`
+  `MPI_Allreduce` (not in lfortran: `--no-mpi-f08`) and the LZ4/LZMA link in `full`; Xvfb + `glxinfo` showing llvmpipe in `gui`; `git` on a repo owned by uid 1001. A failing check fails the
   build, so `build-push-action` never pushes a broken image.
-- **A vendor without `full`** (lfortran): `scripts/plan.sh` resolves its id to `lite` (`--display` exits 2: no
-  `gui`), Contract checks it without `--mpi`, `build.yml` excludes its missing stages. Adding `full` later moves every
-  caller with no workflow change; drop the `build.yml` exclusion then.
+- **A vendor without `full`** (none today; lfortran was until #5 2.2): `scripts/plan.sh` resolves its id to `lite`
+  (`--display` exits 2: no `gui`), Contract checks it without `--mpi`, `build.yml` must exclude its missing stages.
+  Adding `full` moves every caller with no workflow change; drop the `build.yml` exclusion then.
+- **LFortran's MPI** (#5 D7, `lfortran/Dockerfile` `build`): Open MPI static, `--enable-mpi-fortran=usempi` (5.0 builds
+  `mpi_f08` only with an ignore-TKR extension; LFortran has none), no configure cache override (a forced
+  `type(*), dimension(..)` passes descriptors to C that reads buffers: the wrong results #5 first blamed on LFortran),
+  `--with-wrapper-fcflags=--implicit-interface` (the choice-buffer routines have no interface).
+  `lfortran/ompi-sentinels.sh` gives the nine sentinel COMMON blocks `BIND(C)` labels (LFortran's private COMMON
+  names, lfortran/lfortran#18537), else `MPI_IN_PLACE`/`MPI_STATUS_IGNORE` go unrecognised; `check-lfortran.sh --mpi`
+  checks their values. HDF5: the shared `build-hdf5.sh`, unchanged. The contract's `--mpi` and `check.f90` use
+  `use mpi` for every image (D8).
 - **The environment contract** (`common/check-contract.sh`; table on the site, `docs/reference/contract.md`): `FC CC CXX TOOLCHAIN TOOLCHAIN_OS
   TOOLCHAIN_FAMILY`, with MPI `MPIFC MPIRUN HDF5_ROOT`, and fobis, fpm, python3 >= 3.11, cmake, ninja, pkg-config, cpp
   on `PATH`. The images set it as `ENV` (`TOOLCHAIN` comes from `scripts/build.sh`, which owns the tag and id format) and

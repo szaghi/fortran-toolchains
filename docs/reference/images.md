@@ -29,7 +29,7 @@ build at its next CI run.
 | `nvhpc` | nvfortran {{ v.NVHPC }} (NVIDIA HPC SDK) | HPC-X Open MPI, bundled; CUDA {{ v.CUDA }} and the math libraries (cuFFT, cuBLAS, ...) | Ubuntu {{ v.UBUNTU }} |
 | `oneapi` | ifx {{ v.IFX }} | Intel MPI {{ v.INTEL_MPI }} | Ubuntu {{ v.UBUNTU }}, gcc for the C side |
 | `amd` | amdflang from AMD's AFAR drop {{ v.AFAR }}; amdclang and amdclang++ for C and C++ | Open MPI {{ v.OPENMPI }}, built by amdflang | Ubuntu {{ v.UBUNTU }} |
-| `lfortran` | LFortran {{ v.LFORTRAN }} (built from a commit of its main), gcc and g++ as the C side and the linker | none: `lite` only | Ubuntu {{ v.UBUNTU }} |
+| `lfortran` | LFortran {{ v.LFORTRAN }} (built from a commit of its main), gcc and g++ as the C side and the linker | Open MPI {{ v.OPENMPI }}, built by LFortran: `mpif.h` and `use mpi`, no `mpi_f08` | Ubuntu {{ v.UBUNTU }} |
 
 HDF5 is the same in every `full` image: {{ v.HDF5 }} (develop, commit `{{ v.HDF5_COMMIT.slice(0, 8) }}`), built by the
 image's compiler, parallel, with the Fortran and high-level interfaces, static only, with the deflate filter.
@@ -39,8 +39,11 @@ image's compiler, parallel, with the Fortran and high-level interfaces, static o
   package also pulls Ubuntu's gfortran 13, which the image does not use.
 - **amd**: OpenMP offload compiles and links for any AMD GPU target (`--offload-arch`, `-lamdhip64`) and runs on the
   host. The drop is trimmed to its LLVM toolchain and HIP runtime (27.6 GB to 1.2 GB).
-- **lfortran**: alpha. `lite` only: Open MPI built by LFortran {{ v.LFORTRAN }} computes wrong results
-  ([#5](https://github.com/szaghi/fortran-toolchains/issues/5)), so there is no MPI, no HDF5 and no `-gui` yet. A `.F90`
+- **lfortran**: alpha. Its Open MPI has `mpif.h` and `use mpi` but no `mpi_f08`: Open MPI 5.0 builds `mpi_f08` only
+  with a compiler extension LFortran does not have. The image's `mpifort` adds `--implicit-interface`, since `use mpi`
+  declares no interface for the routines with a buffer argument (`MPI_Send`, `MPI_Allreduce`, ...). Its sentinel
+  COMMON blocks carry `BIND(C)` labels, so that `MPI_IN_PLACE` and `MPI_STATUS_IGNORE` work
+  ([#5](https://github.com/szaghi/fortran-toolchains/issues/5), lfortran/lfortran#18537). A `.F90`
   file is preprocessed only with `--cpp`; OpenMP links with `-lgomp`, since LFortran calls the GOMP ABI and adds no OpenMP
   library itself ([#6](https://github.com/szaghi/fortran-toolchains/issues/6)).
 
@@ -95,11 +98,13 @@ Compressed (pulled) sizes when last measured: `gnu` 0.9 GB, `amd` 0.85 GB (3.6 G
 Each flavour checks itself in its Dockerfile, so a broken image is never pushed:
 
 - every tool at its pin (`common/check-versions.sh`), in every flavour;
-- in every `full`: `check.f90` built by the image's MPI Fortran wrapper and run on 2 ranks (the `mpi_f08` and `hdf5`
-  modules, a parallel HDF5 file, the deflate filter), and the LZ4 and LZMA link (`common/check-image.sh`);
+- in every `full`: `check.f90` built by the image's MPI Fortran wrapper and run on 2 ranks (the `mpi` and `hdf5`
+  modules, a parallel HDF5 file written collectively and read back, the deflate filter), an `MPI_Allreduce` through
+  `mpi_f08` (except in `lfortran`), and the LZ4 and LZMA link (`common/check-image.sh`);
 - in every `-gui`: an X server under Xvfb with Mesa's llvmpipe;
 - the [environment contract](/reference/contract) (`common/check-contract.sh`);
 - the vendor's own checks: `amd/check-amd.sh` (OpenMP host and offload, C++, a static library),
-  `lfortran/check-lfortran.sh` (module directories, `--cpp`, `bind(C)`, OpenMP, `-lz`).
+  `lfortran/check-lfortran.sh` (module directories, `--cpp`, `bind(C)`, OpenMP, `-lz`; in `full`, MPI through
+  `mpif.h` and `use mpi` with exact values, `MPI_IN_PLACE` and `MPI_STATUS_IGNORE` included).
 
 How the images are built is in [Scripts](/reference/scripts#build-sh).

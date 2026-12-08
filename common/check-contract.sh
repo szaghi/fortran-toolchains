@@ -6,7 +6,8 @@
 #                              a program, CXX compiles one; fobis, fpm, python3 (>= 3.11), cmake, ninja, pkg-config,
 #                              cpp (FoBiS preprocesses the sources it scans) on PATH
 #   check-contract.sh --mpi    also MPIFC, MPIRUN and HDF5_ROOT (the full flavour): MPIFC builds a program that uses
-#                              mpi_f08 and hdf5 against $HDF5_ROOT, MPIRUN runs it on 2 ranks
+#                              mpi and hdf5 against $HDF5_ROOT, MPIRUN runs it on 2 ranks. `use mpi`: the binding every
+#                              MPI here has (the lfortran image has no mpi_f08, #5 D8)
 #
 # Exit 1 on any failure; every check prints one line.
 set -uo pipefail
@@ -53,26 +54,26 @@ else bad "python3 is missing or older than 3.11"; fi
 if [ "${1:-}" = --mpi ]; then
   cat > m.f90 <<'EOF'
 program m
-use mpi_f08
+use mpi
 use hdf5
 implicit none
-integer :: rank, error
-call MPI_Init()
-call MPI_Comm_rank(MPI_COMM_WORLD, rank)
+integer :: rank, error, ierr
+call MPI_Init(ierr)
+call MPI_Comm_rank(MPI_COMM_WORLD, rank, ierr)
 call h5open_f(error)
 if (error /= 0) error stop 1
 call h5close_f(error)
 if (rank == 0) print '(a)', 'mpi ok'
-call MPI_Finalize()
+call MPI_Finalize(ierr)
 end program m
 EOF
   if "${MPIFC:-false}" -I"${HDF5_ROOT:-}/include" m.f90 -o pm \
        -L"${HDF5_ROOT:-}/lib" -lhdf5_fortran -lhdf5_f90cstub -lhdf5 -lz -ldl -lm >/dev/null 2>&1; then
-    ok "MPIFC builds a program using mpi_f08 and hdf5 (HDF5_ROOT)"
+    ok "MPIFC builds a program using mpi and hdf5 (HDF5_ROOT)"
     if "${MPIRUN:-false}" -np 2 ./pm 2>/dev/null | grep -q 'mpi ok'; then ok "MPIRUN runs it on 2 ranks"
     else bad "MPIRUN (${MPIRUN:-unset}) cannot run it on 2 ranks"; fi
   else
-    bad "MPIFC (${MPIFC:-unset}) cannot build a program using mpi_f08 and hdf5 against HDF5_ROOT (${HDF5_ROOT:-unset})"
+    bad "MPIFC (${MPIFC:-unset}) cannot build a program using mpi and hdf5 against HDF5_ROOT (${HDF5_ROOT:-unset})"
   fi
 fi
 

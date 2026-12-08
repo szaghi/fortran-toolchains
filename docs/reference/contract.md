@@ -11,7 +11,7 @@ workflow checks the published images and the setups on their runners.
 | Variable | Meaning |
 |---|---|
 | `FC`, `CC`, `CXX` | the Fortran compiler; the C and C++ companions: gcc and g++ beside gfortran, nvfortran, ifx and lfortran; amdclang and amdclang++ beside amdflang; Apple clang on macOS |
-| `MPIFC`, `MPIRUN`, `HDF5_ROOT` | with MPI (the `full` flavour, the macOS setup's `full`): the MPI Fortran wrapper, the launcher, HDF5 (`include/`, static `lib/`) |
+| `MPIFC`, `MPIRUN`, `HDF5_ROOT` | with MPI (the `full` flavour, the macOS setup's `full`): the MPI Fortran wrapper, the launcher, HDF5 (`include/`, static `lib/`). `check-contract.sh --mpi` builds a program with `use mpi` and `use hdf5`: `use mpi` is the binding every toolchain has (the `lfortran` image has no `mpi_f08`) |
 | `TOOLCHAIN` | the toolchain with its version: `linux-gnu-{{ v.mm.GCC }}`, `linux-nvhpc-{{ v.mm.NVHPC }}`, `linux-oneapi-{{ v.mm.IFX }}`, `linux-amd-{{ v.mm.AFAR }}`, `linux-lfortran-{{ v.mm.LFORTRAN }}`, `macos-gnu`, `windows-gnu`, `linux-bare` |
 | `TOOLCHAIN_OS` | `linux`, `macos`, `windows` |
 | `TOOLCHAIN_FAMILY` | `gnu`, `nvf`, `intel`, `amd`, `lfortran`: also the suffix of a project's fobos modes (`tests-$TOOLCHAIN_FAMILY`) |

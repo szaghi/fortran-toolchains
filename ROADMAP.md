@@ -17,7 +17,7 @@ the reusable workflows that use them. The FoBiS scaffold shrinks to thin per-rep
    per-project inputs.
 5. Out of scope: medooza and the clusters (handled separately), GPU execution. AMD came in with #4: the `amd` image
    (amdflang from the AFAR drop Thera runs; compile and CPU runs only). LFortran came in with #5: the `lfortran` image
-   (LFortran built from a commit of its main, CI-only, `lite` only until an MPI built by it computes right).
+   (LFortran built from a commit of its main, CI-only; Open MPI with `mpif.h` and `use mpi`, no `mpi_f08`).
 
 ## Versions
 
