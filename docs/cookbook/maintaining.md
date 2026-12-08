@@ -41,6 +41,9 @@ A component CI needs and WSL does not have (the AFAR drop of `amd`, LFortran) is
 2. its names in `ci_only` in `scripts/wsl-versions.sh` (listed, never checked nor rewritten);
 3. its URL in `scripts/check-pins.sh`, and, when it has an upstream to compare with, its source in
    `scripts/upstream-versions.py` (`CI_ONLY`).
+4. what its build resolves at build time, locked in the repository: LFortran's pixi environment is
+   `lfortran/pixi.lock`, written by `lfortran/lock.sh` (rerun it with every `LFORTRAN_COMMIT` or `PIXI` bump; the
+   build installs with `--locked` and refuses a lock that no longer satisfies the commit's `pixi.toml`).
 
 Never install a CI-only component on WSL to satisfy the rule.
 
@@ -56,7 +59,7 @@ The `lfortran` image (#5) is the worked example.
 
 1. A directory `<vendor>/` with its `Dockerfile`, reusing `common/` (`install-base.sh`, `install-tools.sh`,
    `install-venv.sh`, `build-hdf5.sh`, the checks); its own scripts beside it, allowed by `.dockerignore`
-   (`!lfortran/*.sh`).
+   (`!lfortran/*.sh`, `!lfortran/pixi.lock`).
 2. The flavours as stages: `lite`, `full`, `gui`. A vendor without some of them is possible: `scripts/plan.sh`
    resolves its id to `lite` when there is no `full` and fails `--display` when there is no `gui`.
 3. The version its tag carries, a `case` in `scripts/build.sh`.

@@ -4,3 +4,4 @@
 !common/
 !amd/*.sh
 !lfortran/*.sh
+!lfortran/pixi.lock

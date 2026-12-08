@@ -37,11 +37,14 @@ RUN /tmp/install-tools.sh tools
 
 # ---------------------------------------------------------------------------------------------------------- lfortran
 # LFortran's main at LFORTRAN_COMMIT, built as upstream's own Dockerfile builds it: pixi (its release binary,
-# sha256-checked) solves the commit's pixi.toml environment llvm${LFORTRAN_LLVM} (conda-forge's LLVM, GCC, re2c, bison,
-# ...), Release, libstdc++ and libgcc linked statically, installed into /opt/lfortran: it then needs only Ubuntu's C
-# libraries (checked by ldd). The version is `git describe --tags`, so the source is a git checkout (blobless clone);
-# core.abbrev fixes the hash at 9 hex digits (git scales it with the clone), so LFORTRAN is exactly what --version
-# prints. One RUN: the layer cache (mode=max) keeps only /opt/lfortran, not the source, the pixi env nor its cache.
+# sha256-checked) installs the commit's pixi.toml environment llvm${LFORTRAN_LLVM} (conda-forge's LLVM, GCC, re2c,
+# bison, ...) from lfortran/pixi.lock, written by lfortran/lock.sh (--locked: refused if the lock no longer satisfies
+# the commit's pixi.toml; LFortran ships no lockfile, and solving the whole workspace on each build hit
+# emscripten-forge's rate limit, HTTP 429, and left the environment unpinned), Release, libstdc++ and libgcc linked
+# statically, installed into /opt/lfortran: it then needs only Ubuntu's C libraries (checked by ldd). The version is
+# `git describe --tags`, so the source is a git checkout (blobless clone); core.abbrev fixes the hash at 9 hex digits
+# (git scales it with the clone), so LFORTRAN is exactly what --version prints. One RUN: the layer cache (mode=max)
+# keeps only /opt/lfortran, not the source, the pixi env nor its cache.
 FROM ubuntu:${UBUNTU} AS lfortran
 ARG LFORTRAN
 ARG LFORTRAN_COMMIT
@@ -58,6 +61,7 @@ RUN cd /tmp \
  && tar -xzf "$asset" -C /usr/local/bin pixi \
  && rm -f "$asset" "$asset.sha256" \
  && pixi --version
+COPY lfortran/pixi.lock /tmp/pixi.lock
 RUN set -e; cd /tmp; env=llvm${LFORTRAN_LLVM} \
  ; for try in 1 2 3 4 5; do \
      if git clone -q --filter=blob:none --no-checkout https://github.com/lfortran/lfortran src; then break; fi \
@@ -68,8 +72,9 @@ RUN set -e; cd /tmp; env=llvm${LFORTRAN_LLVM} \
  ; git config core.abbrev 9 \
  ; described=$(git describe --tags) \
  ; [ "$described" = "v$LFORTRAN" ] || { echo "LFORTRAN_COMMIT describes as $described, not v$LFORTRAN" >&2; exit 1; } \
- ; pixi install -e "$env" \
- ; pixi run -e "$env" build \
+ ; mv /tmp/pixi.lock pixi.lock \
+ ; pixi install --locked -e "$env" \
+ ; pixi run --frozen -e "$env" build \
         -DCMAKE_BUILD_TYPE=Release \
         "-DCMAKE_CXX_FLAGS_RELEASE=-O3 -funroll-loops -DNDEBUG" \
         -DWITH_LSP=no \
@@ -77,8 +82,8 @@ RUN set -e; cd /tmp; env=llvm${LFORTRAN_LLVM} \
         -DWITH_INTERNAL_ALLOC_CHECK=no \
         "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -static-libgcc" \
         -DCMAKE_INSTALL_PREFIX=/opt/lfortran \
- ; pixi run -e "$env" bash -c 'cmake --build "$LFORTRAN_BUILD_DIR" --target install' \
- ; pixi list -e "$env" > /opt/lfortran/pixi-env.txt \
+ ; pixi run --frozen -e "$env" bash -c 'cmake --build "$LFORTRAN_BUILD_DIR" --target install' \
+ ; pixi list --frozen -e "$env" > /opt/lfortran/pixi-env.txt \
  ; git rev-parse HEAD > /opt/lfortran/COMMIT \
  ; cd /tmp && rm -rf src /root/.cache/rattler /root/.pixi \
  ; libs=$(ldd /opt/lfortran/bin/lfortran /opt/lfortran/share/lfortran/lib/liblfortran_runtime.so.0) \

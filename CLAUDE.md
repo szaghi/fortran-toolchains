@@ -98,8 +98,11 @@ never in the project's own tree: the container writes as root).
   is trimmed in its install layer (15 → 7.6 GB: profilers, examples, NCCL, NVSHMEM, CUDA `compat`, `*_static.a` math
   libraries); its apt package also pulls Ubuntu's gfortran 13 (a dependency), which the image does not use.
   `lfortran` builds on `ubuntu:$UBUNTU`: LFortran's main at `LFORTRAN_COMMIT`, built as upstream's own Dockerfile
-  builds it: pixi (`PIXI`, sha256-checked) solves the commit's `pixi.toml` environment `llvm$LFORTRAN_LLVM`, Release,
-  libstdc++/libgcc static, into `/opt/lfortran` (needs only Ubuntu's C libraries; the solve kept as `pixi-env.txt`).
+  builds it: pixi (`PIXI`, sha256-checked) installs the commit's `pixi.toml` environment `llvm$LFORTRAN_LLVM` from
+  `lfortran/pixi.lock` (`--locked`; written by `lfortran/lock.sh`, rerun it when `LFORTRAN_COMMIT` or `PIXI` moves:
+  LFortran ships no lockfile, and solving the whole workspace per build hit emscripten-forge's HTTP 429 on Build,
+  2026-12-08), Release, libstdc++/libgcc static, into `/opt/lfortran` (needs only Ubuntu's C libraries; the
+  environment listed in `pixi-env.txt`).
   The source is a blobless git clone because the version is `git describe --tags`; `core.abbrev=9` makes it exactly
   the `LFORTRAN` pin (a mismatch fails the build). One RUN, so the `mode=max` layer cache holds no pixi env. The
   linker is Ubuntu's gcc (`LFORTRAN_LINKER=gcc`): the build ships no clang. WSL runs `/opt/lfortran` copied out of

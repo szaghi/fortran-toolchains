@@ -22,7 +22,8 @@ A component that CI needs and WSL does not have is pinned **CI-only**: listed in
 `scripts/wsl-versions.sh`, never checked against WSL nor rewritten, with a comment in `versions.env` saying why. So
 far: the AFAR drop of the `amd` image (`AFAR`, `AFAR_BUILD`, `AFAR_MD5`), and the LFortran of the `lfortran` image
 (`LFORTRAN`, the `git describe` of `LFORTRAN_COMMIT`, a commit of LFortran's main; `LFORTRAN_LLVM`; `PIXI`, which
-builds it). The [Pins](/reference/pins) page
+builds it, from the environment locked in `lfortran/pixi.lock`: rerun `lfortran/lock.sh` when `LFORTRAN_COMMIT` or
+`PIXI` changes, or the build refuses the stale lock). The [Pins](/reference/pins) page
 marks them. A CI-only component is never installed on WSL to satisfy the rule.
 
 ## Every pin can be fetched
