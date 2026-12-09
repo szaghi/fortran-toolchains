@@ -4,6 +4,11 @@ name: Selftest
 # (toolchains-ref: '' uses this checkout), on every toolchain they support; matrix-v1 takes the released path instead
 # (the default toolchains-ref, v1), as the projects do. A reusable workflow cannot be tested before
 # it is pushed: this is its gate, and the projects' callers pin a release tag (v1) once it is green.
+#
+# The images are Build's: a push that changes what Build builds (scripts/changes-build.sh) runs nothing here, and
+# Build's completion runs Selftest on the images it has just published (workflow_run), as Contract does. Run on the
+# push, it tested the images published before, or failed on a tag Build had not pushed yet ("manifest unknown":
+# lfortran full, 6fbd1bd). After a failed Build every job is skipped, so scripts/release.sh finds no success.
 
 on:
   push:
@@ -11,6 +16,10 @@ on:
     paths: ['.github/workflows/**', '.github/actions/**', 'common/**', 'setup/**', 'scripts/**', 'tests/fixture/**',
             'tests/fixture-deps/**',
             'versions.env']
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -22,8 +31,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # now, or after Build: a push that changes Build's paths defers to the run Build's completion starts; that run goes
+  # on only after a successful Build (on workflow_run the checkout is the branch's newest commit, the one Build built
+  # unless a newer push came, which cancels this run through the concurrency group)
+  gate:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Now, or after Build
+      id: gate
+      env:
+        EVENT: ${{ github.event_name }}
+        BEFORE: ${{ github.event.before }}
+        AFTER: ${{ github.sha }}
+      run: |
+        if [ "$EVENT" = push ] && scripts/changes-build.sh "$BEFORE" "$AFTER"; then
+          echo "this push changes what Build builds: Selftest runs on Build's completion" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo run=false >> "$GITHUB_OUTPUT"
+        else
+          echo run=true >> "$GITHUB_OUTPUT"
+        fi
+
   # every pin fetchable before anything builds on it (scripts/check-pins.sh): a bad pin fails here, in seconds, once
   pins:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout repository

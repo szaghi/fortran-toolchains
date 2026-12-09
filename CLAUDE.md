@@ -58,9 +58,9 @@ bash tests/linux-bare-gcc.sh [OUT]
 # reproduce a project's CI failure inside the image
 docker run --rm -it -v $PWD:/work -w /work ghcr.io/szaghi/fortran-toolchains:gnu-16.2 bash
 
-# a reusable workflow locally: act >= 0.2.40 (reusable workflows; 0.2.97 works), on a throwaway git repository of the
-# tree (see Gotchas), the Linux jobs only
-act workflow_dispatch -W .github/workflows/selftest.yml -j matrix -P ubuntu-24.04=catthehacker/ubuntu:act-24.04 --pull=false
+# a reusable workflow locally: act >= 0.2.40 (reusable workflows, GITHUB_OUTPUT; 0.2.97 works; ~/.bin/act is 0.2.28),
+# on a throwaway git repository of the tree (see Gotchas), the Linux jobs only; Docker 29 refuses act's API 1.41
+DOCKER_API_VERSION=1.44 act workflow_dispatch -W .github/workflows/selftest.yml -j matrix -P ubuntu-24.04=catthehacker/ubuntu:act-24.04 --pull=false
 
 # release the workflows (owner): tag vX.Y.Z, move v1; refuses unless Build, Contract, Selftest and Site are green for HEAD
 scripts/release.sh 1.0.0 [--push]
@@ -164,7 +164,10 @@ never in the project's own tree: the container writes as root).
   test the released actions instead of the commit. `toolchains-ref: ''` means the caller's checkout (this repository).
   The default `toolchains-repository` names this repository (a reusable workflow cannot know its own repository).
 - **Selftest** (`.github/workflows/selftest.yml`) calls every reusable workflow on `tests/fixture` (a tiny FoBiS
-  project with what each workflow drives) with `toolchains-ref: ''`: the gate of the workflows, on all toolchains. Its
+  project with what each workflow drives) with `toolchains-ref: ''`: the gate of the workflows, on all toolchains.
+  Like Contract it tests the images Build publishes: its `gate` job (`scripts/changes-build.sh`) defers a push that
+  changes Build's paths to the run Build's completion starts (`workflow_run`, after a successful Build only); before,
+  a push raced Build, testing the old images or failing on a new tag (lfortran full, 6fbd1bd: "manifest unknown"). Its
   `docs` job builds and checks the fixture's site without deploying it (`deploy: false`);
   `release` is a dry run (the fixture's v1.2.3 as an artifact); `install` installs PENF's latest release; `release-deps`
   is the dry-run release of `tests/fixture-deps` (a module using PENF: the dependency bundled) and `installer` installs

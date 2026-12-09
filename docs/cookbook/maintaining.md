@@ -84,7 +84,8 @@ The `lfortran` image (#5) is the worked example.
 7. The id in the descriptions of the reusable workflows' `toolchain(s)` inputs; the reference pages generated from
    them follow.
 
-Build it locally with its checks, then push: Build, Contract and Selftest are its gate on GitHub.
+Build it locally with its checks, then push: Build, Contract and Selftest are its gate on GitHub. Contract and
+Selftest test the images Build publishes: on a push that changes what Build builds they wait for Build's completion.
 
 ## Build and check an image locally
 
