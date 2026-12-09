@@ -45,6 +45,19 @@ A component CI needs and WSL does not have (the AFAR drop of `amd`, LFortran) is
    `lfortran/pixi.lock`, written by `lfortran/lock.sh` (rerun it with every `LFORTRAN_COMMIT` or `PIXI` bump; the
    build installs with `--locked` and refuses a lock that no longer satisfies the commit's `pixi.toml`).
 
+Moving LFortran to another commit of its main is one command, `lfortran/bump.sh [<commit>]` (default: main's head):
+it writes `LFORTRAN_COMMIT` and `LFORTRAN` (the commit's `git describe --tags` at 9 hex digits, computed as the build
+computes it) into `versions.env`, rewrites `lfortran/pixi.lock` and runs `scripts/check-pins.sh`. Then build `lfortran`
+`full` and `gui` locally (every check runs in the build), commit `versions.env` and `lfortran/pixi.lock`, and copy
+`/opt/lfortran` out of the checked image for WSL:
+
+```bash
+v=$(sed -n 's/^LFORTRAN=//p' versions.env)
+cid=$(docker create local:lfortran-0.69)               # the full image just built and checked
+docker cp "$cid":/opt/lfortran ~/.local/opt/lfortran/$v && docker rm "$cid"
+# then an Lmod file ~/.modules/lfortran/$v.lua, a copy of the previous one with the version and commit replaced
+```
+
 Never install a CI-only component on WSL to satisfy the rule.
 
 ## Add a pin

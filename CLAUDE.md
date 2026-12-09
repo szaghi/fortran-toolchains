@@ -29,6 +29,8 @@ scripts/wsl-versions.sh
 scripts/upstream-versions.py
 # every pin fetchable where the recipes fetch it (nothing downloaded; also the first CI job): before pushing a pin change
 scripts/check-pins.sh
+# move the lfortran image to another commit of LFortran's main (default its head): versions.env, pixi.lock, pins
+lfortran/bump.sh [<commit>]
 # install on WSL: the plan only, then --yes runs it (sudo for apt/.deb; GCC/Open MPI built with nice, half the cores)
 scripts/upstream-versions.py --install all          # or NAME[=VERSION]...; then scripts/wsl-versions.sh --write
 
