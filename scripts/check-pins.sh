@@ -47,7 +47,14 @@ url LFORTRAN_COMMIT "https://github.com/lfortran/lfortran/archive/$LFORTRAN_COMM
 for asset in pixi-x86_64-unknown-linux-musl.tar.gz pixi-x86_64-unknown-linux-musl.tar.gz.sha256; do
   url PIXI "https://github.com/prefix-dev/pixi/releases/download/v$PIXI/$asset"
 done
-url GCC "https://ftpmirror.gnu.org/gcc/gcc-$GCC_SOURCE_VERSION/gcc-$GCC_SOURCE_VERSION.tar.xz"
+# GCC's source from the mirrors setup/linux-bare.sh tries, in its order: ok when one answers (the redirector sends each
+# request to a random mirror, and a broken one failed every workflow's first job twice, 2026-12-08 and 2026-12-09)
+gcc_src=gcc-$GCC_SOURCE_VERSION/gcc-$GCC_SOURCE_VERSION.tar.xz
+gcc_ok=
+for m in https://ftpmirror.gnu.org/gcc https://ftp.gnu.org/gnu/gcc https://sourceware.org/pub/gcc/releases; do
+  if reachable "$m/$gcc_src"; then gcc_ok=$m/$gcc_src; break; fi
+done
+if [ -n "$gcc_ok" ]; then report ok GCC "$gcc_ok"; else report MISSING GCC "$gcc_src from no GNU mirror"; fi
 url LINUX_BARE "https://github.com/${FORTRAN_TOOLCHAINS_REPOSITORY:-szaghi/fortran-toolchains}/releases/download/$LINUX_BARE_GCC_TAG/$LINUX_BARE_GCC_ASSET"
 
 # the base images (Docker Hub tags)
