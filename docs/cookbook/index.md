@@ -72,14 +72,15 @@ Reference: [The environment contract](/reference/contract).
 
 ## OpenMP with LFortran
 
-LFortran compiles OpenMP directives with `--openmp` into calls to the GOMP runtime, but does not link a runtime: add
-`-lgomp` (the gcc runtime of the image) after the sources.
+LFortran compiles OpenMP directives with `--openmp` into calls to the GOMP ABI and, since 0.71, links LLVM's OpenMP
+runtime, libomp, which provides that ABI. The image ships libomp in `/opt/lfortran/lib`, where `lfortran` finds it by
+itself: `--openmp` is all a build needs. Do not add `-lgomp`: the program would load two OpenMP runtimes.
 
 <<< @/cookbook/snippets/omp_sum.f90{fortran}
 
 <<< @/tutorial/outputs/omp-lfortran.txt{console}
 
-FoBiS's `--openmp` for LFortran links nothing yet; add `-lgomp` to the mode's `lflags`
+A FoBiS mode with `openmp = True` passes `--openmp` to the link too, and that links libomp
 ([#6](https://github.com/szaghi/fortran-toolchains/issues/6)).
 
 Reference: [Images](/reference/images#the-vendors).

@@ -34,8 +34,8 @@ add fpm-test gnu full 'fpm test --compiler "$FC" --c-compiler "$CC"'
 add coverage gnu full 'FoBiS.py rule --ex makecoverage-analysis > /dev/null && cat docs/public/coverage.json'
 add matrix-gnu gnu full 'bash scripts/ci/matrix.sh'
 add matrix-lfortran lfortran lite 'bash scripts/ci/matrix.sh'
-add omp-lfortran lfortran lite 'cp /repo/docs/cookbook/snippets/omp_sum.f90 . && lfortran --openmp omp_sum.f90 -o omp_sum -lgomp && OMP_NUM_THREADS=2 ./omp_sum' \
-  'lfortran --openmp omp_sum.f90 -o omp_sum -lgomp && OMP_NUM_THREADS=2 ./omp_sum'
+add omp-lfortran lfortran lite 'cp /repo/docs/cookbook/snippets/omp_sum.f90 . && lfortran --openmp omp_sum.f90 -o omp_sum && OMP_NUM_THREADS=2 ./omp_sum' \
+  'lfortran --openmp omp_sum.f90 -o omp_sum && OMP_NUM_THREADS=2 ./omp_sum'
 add hdf5-cmake gnu full 'cp -r /repo/docs/cookbook/snippets/hdf5-cmake h && cd h && cmake -S . -B build -G Ninja > /dev/null && cmake --build build > /dev/null && ./build/h5demo' \
   'cmake -S . -B build -G Ninja > /dev/null && cmake --build build > /dev/null && ./build/h5demo'
 add hdf5-fpm gnu full 'cp -r /repo/docs/cookbook/snippets/hdf5-fpm f && cd f && fpm run --compiler "$MPIFC" --c-compiler mpicc' \

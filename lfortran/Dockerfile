@@ -13,6 +13,12 @@
 # lfortran/lfortran#18537), else MPI_IN_PLACE and MPI_STATUS_IGNORE go unrecognised.
 # Linking: lfortran links through $LFORTRAN_LINKER, Ubuntu's gcc (#5 D4): the build ships no clang (lfortran's default
 # linker), and conda's clang was sealed in its own sysroot, finding no Ubuntu library.
+# The clone is blobless: the checkout downloads the commit's files, so it is retried like the clone (a dropped HTTP/2
+# stream failed a build, 2026-12-18).
+# OpenMP: since 0.71 `lfortran --openmp` links LLVM's -lomp (its code still calls the GOMP ABI, which libomp provides).
+# The image ships the build environment's libomp (conda's llvm-openmp, the runtime upstream's CI links) in
+# /opt/lfortran/lib, where lfortran looks by itself (<prefix>/lib) and from where it sets the rpath: no -lgomp, and the
+# WSL copy of /opt/lfortran carries it.
 
 ARG UBUNTU
 
@@ -68,7 +74,11 @@ RUN set -e; cd /tmp; env=llvm${LFORTRAN_LLVM} \
      ; rm -rf src; echo "git clone failed ($try of 5)" >&2; sleep 5; \
    done \
  ; cd src \
- ; git -c advice.detachedHead=false checkout -q "$LFORTRAN_COMMIT" \
+ ; for try in 1 2 3 4 5; do \
+     if git -c advice.detachedHead=false checkout -q -f "$LFORTRAN_COMMIT"; then break; fi \
+     ; [ "$try" -lt 5 ] || { echo "git checkout failed 5 times" >&2; exit 1; } \
+     ; echo "git checkout failed ($try of 5)" >&2; sleep 5; \
+   done \
  ; git config core.abbrev 9 \
  ; described=$(git describe --tags) \
  ; [ "$described" = "v$LFORTRAN" ] || { echo "LFORTRAN_COMMIT describes as $described, not v$LFORTRAN" >&2; exit 1; } \
@@ -83,10 +93,12 @@ RUN set -e; cd /tmp; env=llvm${LFORTRAN_LLVM} \
         "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -static-libgcc" \
         -DCMAKE_INSTALL_PREFIX=/opt/lfortran \
  ; pixi run --frozen -e "$env" bash -c 'cmake --build "$LFORTRAN_BUILD_DIR" --target install' \
+ ; mkdir -p /opt/lfortran/lib \
+ ; pixi run --frozen -e "$env" bash -c 'cp -P "$CONDA_PREFIX"/lib/libomp.so* /opt/lfortran/lib/' \
  ; pixi list --frozen -e "$env" > /opt/lfortran/pixi-env.txt \
  ; git rev-parse HEAD > /opt/lfortran/COMMIT \
  ; cd /tmp && rm -rf src /root/.cache/rattler /root/.pixi \
- ; libs=$(ldd /opt/lfortran/bin/lfortran /opt/lfortran/share/lfortran/lib/liblfortran_runtime.so.0) \
+ ; libs=$(ldd /opt/lfortran/bin/lfortran /opt/lfortran/share/lfortran/lib/liblfortran_runtime.so.0 /opt/lfortran/lib/libomp.so) \
  ; if grep -E 'not found|/tmp/' <<< "$libs" >&2; then echo "lfortran loads a library Ubuntu lacks" >&2; exit 1; fi \
  ; version=$(/opt/lfortran/bin/lfortran --version) \
  ; echo "${version%%$'\n'*}" \

@@ -6,9 +6,10 @@
 #   - a .F90 preprocessed (--cpp, -D): FoBiS passes --cpp in cflags, LFortran does not preprocess by default
 #   - a bind(C) call into a C function compiled by gcc ($CC)
 #   - an OpenMP loop that runs on 2 threads (the team size read inside the loop: 1 when the directives are not compiled):
-#     LFortran's code calls the GOMP ABI, the program links Ubuntu's libgomp (-lgomp; lfortran --openmp adds no OpenMP
-#     library at link time); and the same loop without the optional !$omp end parallel do, followed by a statement
-#     (LFortran 0.69.0 dropped the loop and everything after it, printing nothing with exit 0: lfortran#15899)
+#     LFortran's code calls the GOMP ABI and, since 0.71, lfortran --openmp links LLVM's libomp (-lomp), which provides
+#     it; the program must load the libomp the image ships in /opt/lfortran/lib, no other runtime; and the same loop
+#     without the optional !$omp end parallel do, followed by a statement (LFortran 0.69.0 dropped the loop and
+#     everything after it, printing nothing with exit 0: lfortran#15899)
 #   - a link against an Ubuntu library (-lz from zlib1g-dev)
 # With --mpi (the full flavour), the MPI that LFortran built (#5 D7), through mpif.h and use mpi, on 2 ranks, with
 # the bare wrapper (it adds --implicit-interface: the choice-buffer routines have no interface): MPI_Allreduce of integer
@@ -92,9 +93,11 @@ lfortran -c -J mods m.f90 -o m.o && lfortran --cpp -DCHECK_CPP -c -I mods p.F90 
 check "module via -J/-I, .F90 via --cpp -D" 42 ./p
 "${CC:-gcc}" -c c.c -o c.o && lfortran b.f90 c.o -o b
 check "bind(C) call into gcc's C" 42 ./b
-lfortran --openmp o.f90 -o o -lgomp
-check "OpenMP loop on 2 threads (-lgomp)" "5050 2" env OMP_NUM_THREADS=2 ./o
-lfortran --openmp oe.f90 -o oe -lgomp
+lfortran --openmp o.f90 -o o
+check "OpenMP loop on 2 threads (libomp)" "5050 2" env OMP_NUM_THREADS=2 ./o
+check "OpenMP runtime: the image's libomp, no libgomp" /opt/lfortran/lib/libomp.so \
+  bash -c "ldd ./o | grep -E 'lib(g?omp)' | awk '{ print \$3 }' | xargs -r readlink -f | sed 's/\.so\..*/.so/' | sort -u"
+lfortran --openmp oe.f90 -o oe
 check "OpenMP loop without the optional end directive" "5050 2
 after" env OMP_NUM_THREADS=2 ./oe
 lfortran z.f90 -o z -lz

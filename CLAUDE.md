@@ -108,8 +108,9 @@ never in the project's own tree: the container writes as root).
   The source is a blobless git clone because the version is `git describe --tags`; `core.abbrev=9` makes it exactly
   the `LFORTRAN` pin (a mismatch fails the build). One RUN, so the `mode=max` layer cache holds no pixi env. The
   linker is Ubuntu's gcc (`LFORTRAN_LINKER=gcc`): the build ships no clang. WSL runs `/opt/lfortran` copied out of
-  the image (`~/.local/opt/lfortran/<LFORTRAN>`, Lmod `lfortran/<LFORTRAN>`). `lfortran/check-lfortran.sh` checks `-J`, `--cpp`, `bind(C)`, OpenMP (`-lgomp`: LFortran calls the
-  GOMP ABI and links no OpenMP library itself; also without the optional `end parallel do`, which 0.69.0 broke) and
+  the image (`~/.local/opt/lfortran/<LFORTRAN>`, Lmod `lfortran/<LFORTRAN>`). `lfortran/check-lfortran.sh` checks `-J`, `--cpp`, `bind(C)`, OpenMP (since 0.71 `--openmp` links
+  `-lomp`; the image ships conda's libomp in `/opt/lfortran/lib`, found by lfortran itself, and the check asserts no
+  libgomp is loaded; also without the optional `end parallel do`, which 0.69.0 broke) and
   `-lz` at build time.
 - **Versions are build arguments, from `versions.env` only.** `scripts/build.sh` passes them (locally and in CI); no
   ARG has a default, so a build without them fails instead of using a stale version. The build context is the repository

@@ -44,8 +44,9 @@ image's compiler, parallel, with the Fortran and high-level interfaces, static o
   declares no interface for the routines with a buffer argument (`MPI_Send`, `MPI_Allreduce`, ...). Its sentinel
   COMMON blocks carry `BIND(C)` labels, so that `MPI_IN_PLACE` and `MPI_STATUS_IGNORE` work
   ([#5](https://github.com/szaghi/fortran-toolchains/issues/5), lfortran/lfortran#18537). A `.F90`
-  file is preprocessed only with `--cpp`; OpenMP links with `-lgomp`, since LFortran calls the GOMP ABI and adds no OpenMP
-  library itself ([#6](https://github.com/szaghi/fortran-toolchains/issues/6)).
+  file is preprocessed only with `--cpp`; `--openmp` links LLVM's libomp, shipped in `/opt/lfortran/lib` (conda's llvm-openmp
+  of the build environment; LFortran's code calls the GOMP ABI, which libomp provides): no `-lgomp`
+  ([#6](https://github.com/szaghi/fortran-toolchains/issues/6)).
 
 ## The tools
 
