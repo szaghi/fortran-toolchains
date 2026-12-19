@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016,SC2034  # the checks are eval'ed strings reading the variables set below
 # scripts/release-tarball.sh on tests/fixture-deps (fortran-toolchains#3): the dependencies bundled (fetched from
-# GitHub), never their .git; a hidden deps_dir bundled too; without --bundle nothing fetched; the bundled tarball builds
+# GitHub), never their .git, their symlinks intact; a hidden deps_dir bundled too; without --bundle nothing fetched; the bundled tarball builds
 # with CMake in the gnu-16.2 image without a network. Needs fobis (or python3 for a venv), docker and the network.
 #
 #   bash tests/release-tarball.sh
@@ -27,6 +27,10 @@ check "bundle: PENF's sources in the tarball" 'grep -q "^fixture_deps-v1.0.0/src
 check "bundle: no .git directory" '! grep -q "/\.git/" "$work/list"'
 check "bundle: every entry under fixture_deps-v1.0.0/" '! grep -vq "^fixture_deps-v1.0.0/" "$work/list"'
 check "bundle: PENF and its commit listed" 'grep -Eq "^- PENF [0-9a-f]{40}$" "$work/bundle.log"'
+tar -tvzf "$work/out/fixture_deps-v1.0.0.tar.gz" > "$work/long"
+check "bundle: a symlink keeps its target (PENF's CONTRIBUTING.md)" \
+  'grep -q "fixture_deps-v1.0.0/src/third_party/PENF/CONTRIBUTING.md -> docs/guide/contributing.md$" "$work/long"'
+check "bundle: no symlink target rewritten under fixture_deps-v1.0.0/" '! grep -q " -> fixture_deps-v1.0.0/" "$work/long"'
 
 # offline: the bundled tarball builds with CMake, no FoBiS, no network
 mkdir -p "$work/build"

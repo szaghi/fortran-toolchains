@@ -52,5 +52,7 @@ fi
 args=(--exclude=.git)
 for e in $excludes; do args+=("--exclude=$e"); done
 # the glob leaves out the dot-directories (.git, .github, .fortran-toolchains)
-tar --xform="s%^%$name-$tag/%" -czf "$out/$name-$tag.tar.gz" "${args[@]}" -- * ${extra[@]+"${extra[@]}"}
+# the S flag: the prefix goes on the names (and the hard links' targets), never on a symlink's target (by default tar
+# rewrites it too: CONTRIBUTING.md -> NAME-TAG/docs/guide/contributing.md, broken)
+tar --xform="s%^%$name-$tag/%S" -czf "$out/$name-$tag.tar.gz" "${args[@]}" -- * ${extra[@]+"${extra[@]}"}
 echo "$out/$name-$tag.tar.gz: $(tar -tzf "$out/$name-$tag.tar.gz" | wc -l) entries"
