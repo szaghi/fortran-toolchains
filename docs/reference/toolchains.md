@@ -6,7 +6,7 @@ import { data as v } from './versions.data.mts'
 
 ## Ids carry no version
 
-The reusable workflows take toolchain ids: `linux-gnu`, `linux-nvhpc`, `linux-oneapi`, `linux-amd`, `linux-lfortran`,
+The reusable workflows take toolchain ids: `linux-gnu`, `linux-nvhpc`, `linux-nvhpc-ng`, `linux-oneapi`, `linux-amd`, `linux-lfortran`,
 `macos-gnu`, `windows-gnu`. An id names a vendor and a platform, never a version. `scripts/plan.sh` resolves each id
 when the workflow runs:
 

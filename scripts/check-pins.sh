@@ -80,8 +80,10 @@ apt_has() { # apt_has KEY PACKAGES_URL PACKAGE VERSION: the package at VERSION-<
   fi
 }
 nvidia=https://developer.download.nvidia.com/hpc-sdk/ubuntu/amd64/Packages
+nvidia_ng=https://developer.download.nvidia.com/hpc-sdk/ngbeta/ubuntu/amd64/Packages
 intel=https://apt.repos.intel.com/oneapi/dists/all/main/binary-amd64/Packages.gz
 apt_has NVHPC "$nvidia" "nvhpc-${NVHPC/./-}" "$NVHPC"
+apt_has NVHPC_NG "$nvidia_ng" "nvhpc-${NVHPC_NG/./-}" "$NVHPC_NG"
 apt_has IFX "$intel" "intel-oneapi-compiler-fortran-${IFX%.*}" "$IFX"
 apt_has INTEL_MPI "$intel" "intel-oneapi-mpi-${INTEL_MPI%.*}" "$INTEL_MPI"
 apt_has INTEL_MPI "$intel" "intel-oneapi-mpi-devel-${INTEL_MPI%.*}" "$INTEL_MPI"

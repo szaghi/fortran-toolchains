@@ -19,7 +19,7 @@ on:
   workflow_call:
     inputs:
       toolchains:
-        description: toolchain ids, space separated (linux-gnu, linux-nvhpc, linux-oneapi, linux-amd, linux-lfortran, macos-gnu, windows-gnu)
+        description: toolchain ids, space separated (linux-gnu, linux-nvhpc, linux-nvhpc-ng, linux-oneapi, linux-amd, linux-lfortran, macos-gnu, windows-gnu)
         type: string
         required: true
       script:

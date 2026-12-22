@@ -35,6 +35,9 @@ wsl[HDF5]=$(sed -n 's/^ *HDF5 Version: *//p' "$adam/lib/hdf5/develop/gnu/${wsl[G
 nvhpc_root=/opt/nvidia/hpc_sdk/Linux_x86_64
 wsl[NVHPC]=$(newest "$nvhpc_root" '^[0-9]+\.[0-9]+$')
 wsl[CUDA]=$(newest "$nvhpc_root/${wsl[NVHPC]}/cuda" '^[0-9]+\.[0-9]+$')
+# the next-generation nvfortran (LLVM flang), installed beside: <ver>ng-beta, <ver>ng (never matched by NVHPC's pattern)
+wsl[NVHPC_NG]=$(newest "$nvhpc_root" '^[0-9]+\.[0-9]+ng(-[a-z]+)?$')
+wsl[CUDA_NG]=$(newest "$nvhpc_root/${wsl[NVHPC_NG]}/cuda" '^[0-9]+\.[0-9]+$')
 wsl[IFX]=$(version_of /opt/intel/oneapi/compiler/latest/bin/ifx --version)
 wsl[INTEL_MPI]=$(version_of /opt/intel/oneapi/mpi/latest/bin/mpirun --version)
 wsl[UBUNTU]=$(sed -n 's/^VERSION_ID="\{0,1\}\([0-9.]*\)"\{0,1\}$/\1/p' /etc/os-release)

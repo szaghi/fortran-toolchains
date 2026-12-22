@@ -20,7 +20,7 @@ its workflows.
 
 ```mermaid
 flowchart LR
-  V[versions.env] --> I[images<br/>gnu, nvhpc, oneapi, amd, lfortran]
+  V[versions.env] --> I[images<br/>gnu, nvhpc, nvhpc-ng, oneapi, amd, lfortran]
   V --> S[setup actions<br/>macOS, Windows, bare Linux]
   I --> W[reusable workflows]
   S --> W

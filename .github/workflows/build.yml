@@ -1,6 +1,6 @@
 name: Build
 
-# Builds the toolchain images and pushes them to GHCR. One job per (vendor, flavour: gnu, nvhpc, oneapi, amd, lfortran
+# Builds the toolchain images and pushes them to GHCR. One job per (vendor, flavour: gnu, nvhpc, nvhpc-ng, oneapi, amd, lfortran
 # × lite, full, gui): scripts/build.sh gives the tag (<vendor>-<major.minor> for the full flavour,
 # <vendor>-<major.minor>-<flavour> for the others) and the build arguments (versions.env, the versions installed on the
 # WSL box). Each image is also tagged <tag>-<date> so a project can pin a build. Built when a vendor directory,
@@ -10,7 +10,7 @@ name: Build
 on:
   push:
     branches: [main]
-    paths: ['gnu/**', 'nvhpc/**', 'oneapi/**', 'amd/**', 'lfortran/**', 'common/**', 'versions.env', 'scripts/build.sh',
+    paths: ['gnu/**', 'nvhpc/**', 'nvhpc-ng/**', 'oneapi/**', 'amd/**', 'lfortran/**', 'common/**', 'versions.env', 'scripts/build.sh',
             '.dockerignore', '.github/workflows/build.yml']
   workflow_dispatch:
 
@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        vendor: [gnu, nvhpc, oneapi, amd, lfortran]
+        vendor: [gnu, nvhpc, nvhpc-ng, oneapi, amd, lfortran]
         flavour: [lite, full, gui]
 
     steps:

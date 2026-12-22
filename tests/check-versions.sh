@@ -12,6 +12,7 @@ printf '#!/bin/sh\necho "cmake version 4.4.5"\n' > "$stubs/cmake"
 printf '#!/bin/sh\necho "1.13.2.git.kitware.jobserver-pipe-1"\n' > "$stubs/ninja"
 printf '#!/bin/sh\necho "16.2.0"\n' > "$stubs/gfortran-16"
 printf '#!/bin/sh\necho "AMD flang version 24.0.0git (https://github.com/ROCm/llvm-project.git af5d6a97)"\necho "Target: x86_64-unknown-linux-gnu"\necho "Distribution: AMD AFAR drop #24.4.0 11/11/26"\n' > "$stubs/amdflang"
+printf '#!/bin/sh\necho\necho "nvfortran 26.11ng-beta-0 64-bit target on x86-64 Linux "\n' > "$stubs/nvfortran"
 printf '#!/bin/sh\necho "LFortran version: 0.69.0"\necho "Status: alpha (expected to fail on third-party codes)"\necho "LLVM: 21.1.7"\n' > "$stubs/lfortran"
 printf '#!/bin/sh\nexit 127\n' > "$stubs/node"   # a tool that is not there
 chmod +x "$stubs"/*
@@ -38,6 +39,8 @@ expect 1 'no pin for FPM'                       env -u FPM "$BASH" "$cv" FPM
 expect 1 'MISSING'                              env NODE=24.13.0 "$BASH" "$cv" NODE
 expect 0 '^AFAR +24\.4\.0 +ok$'                 env AFAR=24.4.0 "$BASH" "$cv" AFAR
 expect 1 'MISMATCH \(found 24\.4\.0\)'          env AFAR=24.3.0 "$BASH" "$cv" AFAR
+expect 0 '^NVHPC_NG +26\.11ng-beta +ok$'         env NVHPC_NG=26.11ng-beta "$BASH" "$cv" NVHPC_NG
+expect 1 'MISMATCH \(found 26\.11ng-beta\)'     env NVHPC_NG=26.11ng "$BASH" "$cv" NVHPC_NG
 expect 0 '^LFORTRAN +0\.69\.0 +ok$'             env LFORTRAN=0.69.0 "$BASH" "$cv" LFORTRAN
 expect 1 'MISMATCH \(found 0\.69\.0\)'          env LFORTRAN=0.68.0 "$BASH" "$cv" LFORTRAN
 expect 0 '^GCC +16\.2\.0 +ok$'                  env FC=gfortran-16 "$BASH" "$cv" --pins "$stubs/versions.env" GCC

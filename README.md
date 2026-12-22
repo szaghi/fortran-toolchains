@@ -19,6 +19,7 @@ from the image to a release, a [cookbook](https://szaghi.github.io/fortran-toolc
 |---|---|
 | `linux-gnu` | gfortran, Open MPI and HDF5 built by it (Debian) |
 | `linux-nvhpc` | nvfortran (NVIDIA HPC SDK), HPC-X Open MPI, CUDA, HDF5 built by nvfortran (Ubuntu) |
+| `linux-nvhpc-ng` | NVIDIA's next-generation nvfortran (beta, built on LLVM's flang), HPC-X Open MPI, CUDA, HDF5 built by it (Ubuntu) |
 | `linux-oneapi` | ifx, Intel MPI, HDF5 built by ifx (Ubuntu) |
 | `linux-amd` | amdflang from AMD's AFAR drop, Open MPI and HDF5 built by it, OpenMP offload (Ubuntu) |
 | `linux-lfortran` | LFortran, gcc as the C side, Open MPI (`mpif.h`, `use mpi`; no `mpi_f08`) and HDF5 built by it ([#5](https://github.com/szaghi/fortran-toolchains/issues/5)) |

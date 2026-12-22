@@ -14,7 +14,7 @@ wrote it. Every version below is a pin of `versions.env` ([Pins](/reference/pins
 | Flavour | Tag | Contents |
 |---|---|---|
 | `full` | `<vendor>-<major.minor>` | the compiler, its MPI and HDF5, zlib, LZ4, LZMA, FFTW 3, the tools |
-| `lite` | `…-lite` | the compiler and the tools, no HDF5; no MPI, except the one the vendor's SDK carries (nvhpc's HPC-X, oneapi's Intel MPI) |
+| `lite` | `…-lite` | the compiler and the tools, no HDF5; no MPI, except the one the vendor's SDK carries (HPC-X in nvhpc and nvhpc-ng, oneapi's Intel MPI) |
 | `gui` | `…-gui` | `full`, the X11 and Wayland development headers (SDL), Xvfb (`xvfb-run`), Mesa llvmpipe (OpenGL without a GPU) |
 
 Each image is also tagged with its build date (`gnu-{{ v.mm.GCC }}-YYYYMMDD`), to pin a build. A second build on the
@@ -27,6 +27,7 @@ build at its next CI run.
 |---|---|---|---|
 | `gnu` | gfortran {{ v.GCC }} (the official `gcc:{{ v.GCC }}` image) | Open MPI {{ v.OPENMPI }}, built by gfortran | Debian |
 | `nvhpc` | nvfortran {{ v.NVHPC }} (NVIDIA HPC SDK) | HPC-X Open MPI, bundled; CUDA {{ v.CUDA }} and the math libraries (cuFFT, cuBLAS, ...) | Ubuntu {{ v.UBUNTU }} |
+| `nvhpc-ng` | nvfortran {{ v.NVHPC_NG }}, the next generation (beta), built on LLVM's flang | HPC-X Open MPI, bundled; CUDA {{ v.CUDA_NG }} and the math libraries | Ubuntu {{ v.UBUNTU }} |
 | `oneapi` | ifx {{ v.IFX }} | Intel MPI {{ v.INTEL_MPI }} | Ubuntu {{ v.UBUNTU }}, gcc for the C side |
 | `amd` | amdflang from AMD's AFAR drop {{ v.AFAR }}; amdclang and amdclang++ for C and C++ | Open MPI {{ v.OPENMPI }}, built by amdflang | Ubuntu {{ v.UBUNTU }} |
 | `lfortran` | LFortran {{ v.LFORTRAN }} (built from a commit of its main), gcc and g++ as the C side and the linker | Open MPI {{ v.OPENMPI }}, built by LFortran: `mpif.h` and `use mpi`, no `mpi_f08` | Ubuntu {{ v.UBUNTU }} |
@@ -37,6 +38,9 @@ image's compiler, parallel, with the Fortran and high-level interfaces, static o
 - **nvhpc**: compile and CPU runs only, the hosted runners have no GPU. The SDK is trimmed of what compiling and CPU
   runs do not need: profilers, examples, NCCL, NVSHMEM, CUDA forward compatibility, the static math libraries. Its apt
   package also pulls Ubuntu's gfortran 13, which the image does not use.
+- **nvhpc-ng**: a beta, for trying a project on the compiler that will replace `nvhpc`'s. The two do not share `.mod`
+  files or runtime. Same family (`nvf`) and driver flags, but `-acc=multicore` and `-acc=host` are not implemented: the
+  compiler only warns and drops the directives, so the program runs serially. Trimmed as `nvhpc`.
 - **amd**: OpenMP offload compiles and links for any AMD GPU target (`--offload-arch`, `-lamdhip64`) and runs on the
   host. The drop is trimmed to its LLVM toolchain and HIP runtime (27.6 GB to 1.2 GB).
 - **lfortran**: alpha. Its Open MPI has `mpif.h` and `use mpi` but no `mpi_f08`: Open MPI 5.0 builds `mpi_f08` only
@@ -79,7 +83,7 @@ A job with `container:` set installs nothing; the image sets:
 - `PKG_CONFIG_PATH` with `/opt/hdf5/lib/pkgconfig`: fpm's `hdf5 = "*"` metapackage finds HDF5 there. HDF5 is static
   only, so its `.pc` files carry the whole link line in `Libs`, also without `--static`; MPI is not in it, so fpm
   compiles and links with the MPI wrappers ([HDF5 with fpm](/cookbook/#hdf5-with-fpm));
-- with Open MPI (`gnu`, `amd`, `nvhpc`'s HPC-X): `OMPI_ALLOW_RUN_AS_ROOT=1`, `OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1`
+- with Open MPI (`gnu`, `amd`, HPC-X in `nvhpc` and `nvhpc-ng`): `OMPI_ALLOW_RUN_AS_ROOT=1`, `OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1`
   (containers run as root) and oversubscription by default (`mpirun -np 4` on a 2-core runner); Intel MPI needs neither;
 - git's `safe.directory = *` (system configuration): `actions/checkout` marks the workspace safe only in a temporary
   `HOME`, so without it every later `git` of the job dies with "detected dubious ownership".

@@ -29,6 +29,7 @@ value() { sed -n "s/^$1=//p" <<< "$build_args"; }
 case $vendor in
   gnu)    version=$(value GCC) ;;
   nvhpc)  version=$(value NVHPC) ;;
+  nvhpc-ng) version=$(value NVHPC_NG); version=${version%%ng*} ;;   # 26.11ng-beta: the vendor already says ng
   oneapi) version=$(value IFX) ;;
   amd)    version=$(value AFAR) ;;
   lfortran) version=$(value LFORTRAN) ;;

@@ -7,7 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Container images of the Fortran toolchains that the projects under `~/fortran/` use in CI and to reproduce CI locally.
 Each image is **one compiler plus the MPI and HDF5 built by that compiler**, so every `.mod` (`mpi_f08`, `hdf5`) is
 readable by the image's compiler. One Dockerfile per vendor: `gnu/` (gfortran 16.2.0, Open MPI 5.0.11), `nvhpc/`
-(nvfortran 26.9, HPC-X, CUDA 13.3), `oneapi/` (ifx 2026.2.0, Intel MPI 2021.19.0), `amd/` (amdflang from the AFAR
+(nvfortran 26.9, HPC-X, CUDA 13.3), `nvhpc-ng/` (NVIDIA's next-generation nvfortran 26.11ng-beta, on LLVM's flang,
+HPC-X, CUDA 13.4), `oneapi/` (ifx 2026.2.0, Intel MPI 2021.19.0), `amd/` (amdflang from the AFAR
 drop 24.4.0, Open MPI 5.0.11; CI-only, not on WSL), each with HDF5 develop `ab5df552` (2.3.0) built by its compiler;
 three flavours, published as `ghcr.io/szaghi/fortran-toolchains:<vendor>-<major.minor>`
 (`full`), `…-lite`, `…-gui`, each also tagged `<tag>-YYYYMMDD`. `lfortran/` (LFortran built from a commit of its main,
@@ -99,6 +100,9 @@ never in the project's own tree: the container writes as root).
   SDK environment their `vars.sh`/modulefile would set is written as `ENV` (no CI step sources anything). `nvhpc`'s SDK
   is trimmed in its install layer (15 → 7.6 GB: profilers, examples, NCCL, NVSHMEM, CUDA `compat`, `*_static.a` math
   libraries); its apt package also pulls Ubuntu's gfortran 13 (a dependency), which the image does not use.
+  `nvhpc-ng` is `nvhpc`'s recipe (keep the two Dockerfiles in step) on NVIDIA's `ngbeta` apt repository, pins
+  `NVHPC_NG`/`CUDA_NG` (on WSL: `/opt/nvidia/hpc_sdk/Linux_x86_64/<ver>ng-beta`), id `linux-nvhpc-ng`, family `nvf`. Its
+  `.mod` files and runtime are not `nvhpc`'s; `-acc=multicore`/`-acc=host` warn and drop the directives (serial program).
   `lfortran` builds on `ubuntu:$UBUNTU`: LFortran's main at `LFORTRAN_COMMIT`, built as upstream's own Dockerfile
   builds it: pixi (`PIXI`, sha256-checked) installs the commit's `pixi.toml` environment `llvm$LFORTRAN_LLVM` from
   `lfortran/pixi.lock` (`--locked`; written by `lfortran/lock.sh`, rerun it when `LFORTRAN_COMMIT` or `PIXI` moves:

@@ -17,7 +17,7 @@ else the anonymous API, 60 requests an hour).
 Upstream is the newest stable release (no pre-release, no release candidate):
 - GCC: the release directories of ftp.gnu.org; Open MPI: its git tags vX.Y.Z; HDF5, fpm, CMake, Ninja, ShellCheck,
   fish, PowerShell: the latest GitHub release;
-- NVHPC: NVIDIA's apt repository (CUDA is the one NVHPC bundles: not checked apart); ifx and Intel MPI: Intel's apt
+- NVHPC: NVIDIA's apt repository, NVHPC_NG: its ngbeta one (CUDA is the one each bundles: not checked apart); ifx and Intel MPI: Intel's apt
   repository (the newest package version);
 - Node: the newest release of the installed major line, and the newest LTS line in the notes; Ubuntu: the newest LTS;
 - zsh: zsh.org (the images install the distribution's package); FoBiS, ford, formal, numpy, h5py: PyPI.
@@ -163,6 +163,17 @@ def nvhpc() -> tuple[str, str]:
     ), "NVIDIA's apt repository (nvhpc-YY-M)"
 
 
+def nvhpc_ng() -> tuple[str, str]:
+    versions = apt_versions(
+        "https://developer.download.nvidia.com/hpc-sdk/ngbeta/ubuntu/amd64/Packages",
+        r"nvhpc-\d+-\d+ng(-[a-z]+)?",
+    )
+    # every version there is a beta: not `newest`, which keeps the stable ones
+    return max(
+        (re.sub(r"-\d+$", "", v) for v in versions), key=version_key
+    ), "NVIDIA's ngbeta apt repository"
+
+
 INTEL_APT = "https://apt.repos.intel.com/oneapi/dists/all/main/binary-amd64/Packages.gz"
 
 
@@ -192,6 +203,7 @@ SOURCES = {
     "OPENMPI": lambda: github_tags("open-mpi/ompi"),
     "HDF5": lambda: github_release("HDFGroup/hdf5"),
     "NVHPC": nvhpc,
+    "NVHPC_NG": nvhpc_ng,
     "IFX": lambda: intel(r"intel-oneapi-compiler-fortran-\d+\.\d+"),
     "INTEL_MPI": lambda: intel(r"intel-oneapi-mpi-\d+\.\d+"),
     "FOBIS": lambda: pypi("FoBiS.py"),
@@ -214,6 +226,7 @@ SOURCES = {
 CI_ONLY = ("LFORTRAN",)
 NOTES = {
     "CUDA": "bundled with NVHPC: follows it",
+    "CUDA_NG": "bundled with NVHPC_NG: follows it",
     "HDF5": "WSL has ADAM's develop build",
     "ZSH": "the images install Ubuntu's package",
 }
@@ -600,6 +613,11 @@ RECIPES = {
     "GCC": _gcc,
     "OPENMPI": _openmpi,
     "CUDA": _never("CUDA comes with NVHPC: install NVHPC"),
+    "NVHPC_NG": _never(
+        "the beta is installed by hand, from the tarball of developer.nvidia.com/hpc-sdk/releases/ngbeta (its own "
+        "/opt/nvidia/hpc_sdk/Linux_x86_64/<version>)"
+    ),
+    "CUDA_NG": _never("CUDA comes with NVHPC_NG: install NVHPC_NG"),
     "UBUNTU": _never(
         "a distribution upgrade (do-release-upgrade) is yours to run, and the images follow WSL's Ubuntu"
     ),

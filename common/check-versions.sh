@@ -32,9 +32,10 @@ probe() {
     INTEL_MPI)  version_of mpirun --version ;;
     IFX)        version_of ifx --version ;;
     NVHPC)      version_of nvfortran --version ;;
+    NVHPC_NG)   nvfortran --version 2>&1 | sed -n 's/^nvfortran \([0-9][0-9.]*ng[-a-z]*\)-[0-9].*/\1/p' | head -1 ;;   # "nvfortran 26.11ng-beta-0 64-bit target ..."
     AFAR)       amdflang --version 2>&1 | sed -n 's/.*AFAR drop #\([0-9][0-9.]*\).*/\1/p' | head -1 ;;   # "Distribution: AMD AFAR drop #24.4.0 11/11/26"
     LFORTRAN)   lfortran --version 2>&1 | sed -n 's/^LFortran version: *\([0-9][0-9.]*\(-[0-9][0-9]*-g[0-9a-f]*\)\{0,1\}\(-dirty\)\{0,1\}\).*/\1/p' | head -1 ;;   # "LFortran version: 0.69.0", a main commit "0.69.0-1194-g9b81e3c1f"
-    CUDA)       for d in "${NVHPC_ROOT:-/nonexistent}"/cuda/[0-9]*.[0-9]*; do [ -d "$d" ] && basename "$d"; done \
+    CUDA|CUDA_NG) for d in "${NVHPC_ROOT:-/nonexistent}"/cuda/[0-9]*.[0-9]*; do [ -d "$d" ] && basename "$d"; done \
                   | sort -t. -k1,1n -k2,2n | tail -1 ;;
     UBUNTU)     sed -n 's/^VERSION_ID="\{0,1\}\([0-9.]*\)"\{0,1\}$/\1/p' /etc/os-release 2>/dev/null ;;
     HDF5)       sed -n 's/^ *HDF5 Version: *//p' "${HDF5_ROOT:-/opt/hdf5}/lib/libhdf5.settings" 2>/dev/null ;;

@@ -6,7 +6,7 @@
 #     macos=["macos-gnu"]
 #     windows=["windows-gnu"]
 #
-# Ids carry no version: linux-<vendor> (a directory with a Dockerfile: gnu, nvhpc, oneapi, amd, lfortran), macos-gnu,
+# Ids carry no version: linux-<vendor> (a directory with a Dockerfile: gnu, nvhpc, nvhpc-ng, oneapi, amd, lfortran), macos-gnu,
 # windows-gnu. A Linux id resolves to the vendor's current image (scripts/build.sh --tag, from versions.env): the full
 # flavour, or the lite one for a vendor without full (none today); the gui flavour with --display (exit 2 for a
 # vendor without gui). So a versions.env bump reaches every project without editing its workflow, and a vendor that

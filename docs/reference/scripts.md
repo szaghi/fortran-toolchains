@@ -17,7 +17,7 @@ argument (no `ARG` has a default, so a build without them fails instead of using
 root as context (`.dockerignore` sends only `common/` and the vendors' scripts). It owns the tag and the
 `TOOLCHAIN` id format: the version a tag carries is a rule per vendor (`case $vendor`).
 
-One Dockerfile per vendor (`gnu/`, `nvhpc/`, `oneapi/`, `amd/`, `lfortran/`), with download stages (`cmake` alone, so
+One Dockerfile per vendor (`gnu/`, `nvhpc/`, `nvhpc-ng/`, `oneapi/`, `amd/`, `lfortran/`), with download stages (`cmake` alone, so
 a tool bump never rebuilds HDF5; `tools`), a compiler stage, a `build` stage (HDF5, and in `gnu` Open MPI first) and the
 public flavours. The recipes the vendors share are the scripts of `common/`: `install-base.sh` (distribution packages
 per flavour), `install-tools.sh` (CMake, ninja, Node, fpm, ShellCheck, fish, PowerShell: upstream release binaries,
